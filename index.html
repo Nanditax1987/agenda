@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda Nandita</title>
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d5a5c">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{margin:0;height:100%;background:#0d5a5c}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+</style>
+</head>
+<body>
+<iframe id="app" title="Agenda" allow="clipboard-write"></iframe>
+<script>
+var APP = 'https:\/\/script.google.com/macros/s/AKfycbxQSEDbzfsAxeWQyzNHdTlIFymPjPTBwnRPx70SR_BPFFQ04Pce78DgGZr-ujLnXhCQ/exec';
+document.getElementById('app').src = APP + location.search;
+</script>
+</body>
+</html>
