@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ahí Vamos">
 <meta name="theme-color" content="#0a0a0a">
-<meta name="claude:search" content="Suite para planificar contenido de redes sociales: un calendario semanal de lunes a domingo con tarjetas por post, un banco de ideas que se arrastran al calendario un editor de guiones con ayuda de IA y fichas de clientes con su tono, logo, links de inspiración y material de marca. Incluye un editor de reels en el navegador que pasa clips a vertical, quita silencios, pone subtítulos y música. Se llama Ahí Vamos. Cada tarjeta lleva red social, formato, pilar y estado con color. Estilo negro, blanco y rojo, como un tablero de planificación tipo Trello o Notion.">
+<meta name="claude:search" content="Suite para planificar contenido de redes sociales: un calendario semanal de lunes a domingo con tarjetas por post, un banco de ideas que se arrastran al calendario un editor de guiones con ayuda de IA y fichas de clientes con su tono, logo, links de inspiración y material de marca. Tiene tendencias de Instagram de la semana, análisis del nicho y de estadísticas. Incluye un editor de reels en el navegador que pasa clips a vertical, quita silencios, pone subtítulos y música. Se llama Ahí Vamos. Cada tarjeta lleva red social, formato, pilar y estado con color. Estilo negro, blanco y rojo, como un tablero de planificación tipo Trello o Notion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -174,6 +174,31 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
 .e-barra i{display:block;height:100%;width:0;background:var(--rojo);transition:width .2s}
 #e-res video{width:100%;max-width:380px;border-radius:14px;background:#000}
 @media(max-width:900px){.edi{grid-template-columns:1fr}}
+
+.t-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.t-ancho{grid-column:1/-1}
+.t-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:6px}
+.t-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.t-card b{font-size:15px;line-height:1.25}
+.t-card p{margin:0;font-size:13.5px}
+.t-card .nota{font-size:12.5px}
+.t-card .res{border-top:1px solid var(--line);padding-top:8px;font-size:13.5px}
+.t-audios{margin:8px 0 0;padding-left:18px;font-size:14px}
+.t-audios li{margin:3px 0}
+.s-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.s-kpi div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.s-kpi b{display:block;font-size:24px;font-family:Anton,Impact,sans-serif;font-weight:400}
+.s-kpi span{font-size:12.5px;color:var(--muted)}
+.s-bar{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.s-bar i{display:block;height:12px;border-radius:6px;background:var(--rojo)}
+.s-bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.s-top{margin-top:10px;font-size:13.5px}
+.s-top div{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+.s-top div span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-top div span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ia-res{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font-size:14px}
+.ia-res ul{margin:4px 0 8px;padding-left:18px}
+@media(max-width:900px){.t-grid{grid-template-columns:1fr}}
 @media(max-width:1180px){.cuerpo{grid-template-columns:1fr}.banco{position:static;max-height:none}.banco .lista{max-height:280px}.semana{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){.gui{grid-template-columns:1fr}.gl{max-height:260px}}
 @media(max-width:600px){.resumen{grid-template-columns:repeat(2,minmax(0,1fr))}.semana{grid-template-columns:1fr}.dia{min-height:0}.nav .rango{min-width:0}.barra-sem h2{font-size:24px}}
@@ -190,6 +215,7 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
   <nav class="tabs">
     <a href="#calendario" id="tab-calendario">Calendario</a>
     <a href="#guiones" id="tab-guiones">Guiones</a>
+    <a href="#tendencias" id="tab-tendencias">Tendencias</a>
     <a href="#clientes" id="tab-clientes">Cuentas</a>
     <a href="#edicion" id="tab-edicion">Edición</a>
   </nav>
@@ -285,6 +311,39 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
   </div>
 </section>
 
+
+<section class="vista" id="v-tendencias" hidden>
+  <div class="t-grid">
+    <div class="panel t-ancho">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3 class="disp">TENDENCIAS DE LA SEMANA</h3><span class="nota" id="t-act"></span></div>
+      <p class="ayuda" id="t-nota"></p>
+      <div class="t-cards" id="t-cards"></div>
+      <h4 class="sec">AUDIOS QUE ESTÁN SONANDO</h4>
+      <ul class="t-audios" id="t-audios"></ul>
+      <p class="nota" id="t-fuentes"></p>
+    </div>
+    <div class="panel">
+      <h3 class="disp" id="n-tit">NICHO</h3>
+      <p class="ayuda">Anota las cuentas referentes del nicho y qué les está funcionando (lo que ves en sus perfiles). Claude encuentra patrones y huecos para diferenciarte. Claude no entra a Instagram: trabaja con lo que anotas aquí y en la ficha.</p>
+      <form id="n-f"><div class="campo" style="margin-top:6px"><input id="n-cuenta" placeholder="@cuenta o link del perfil" aria-label="Cuenta referente"></div>
+        <div class="campo" style="margin-top:8px"><textarea id="n-nota" placeholder="¿Qué publica y qué le funciona? Ej: reels de 15 s con texto grande, mucho humor de runner, sus carruseles de rutas tienen miles de guardados" aria-label="Qué publica"></textarea></div>
+        <button class="btn sec" style="margin-top:8px">Agregar referente</button></form>
+      <div id="n-lista"></div>
+      <div class="acc" id="n-ia-acc"><button class="btn neg" id="n-ia">Analizar nicho con IA</button></div>
+      <div id="n-res"></div>
+    </div>
+    <div class="panel">
+      <h3 class="disp" id="s-tit">ESTADÍSTICAS</h3>
+      <p class="ayuda">Sube el archivo de tus publicaciones que exportas desde Meta Business Suite (Estadísticas → Contenido → Exportar, en CSV). Te muestro qué funciona mejor y Claude te dice qué repetir.</p>
+      <label class="btn prim" style="display:inline-flex;align-items:center;cursor:pointer">Subir archivo CSV<input type="file" id="s-file" accept=".csv,text/csv" hidden></label>
+      <p class="nota" id="s-n"></p>
+      <div id="s-res"></div>
+      <div class="acc" id="s-ia-acc" hidden><button class="btn neg" id="s-ia">Analizar con IA</button></div>
+      <div id="s-ia-res"></div>
+    </div>
+  </div>
+</section>
+
 <div class="fondo" id="modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-tit">
   <h3 class="disp" id="m-tit">NUEVO POST</h3>
   <div class="campo"><label for="m-titulo">Título</label><input id="m-titulo" placeholder="Ej: Qué llevo en mi bolso para un fondo largo"></div>
@@ -306,6 +365,7 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
   </div>
 </div></div>
 
+<script>window.AV_TEND={"semana": "2026-12-12", "actualizado": "12 dic 2026", "nota": "Tendencias globales de Reels (fuentes en inglés, semana del 9 al 11 de dic). Adáptalas al español y a tu cuenta.", "fuentes": ["https://later.com/blog/instagram-reels-trends/", "https://newengen.com/insights/instagram-trends/", "https://creatordb.app/free-tools/trending-instagram-audio/"], "items": [{"nombre": "Siento que no hice mucho este año", "que": "Abres con esa frase en pantalla y luego un montaje rápido con un clip por cada mes del año.", "audio": "Coming Up Roses (Harry Styles)", "tipo": "Reel", "ideal": "Cierre de año: entrenos, carreras, emprendimiento"}, {"nombre": "2026 Wrapped", "que": "Carrusel estilo Spotify Wrapped con tus números del año: kilómetros, carreras, posts, logros, lo más visto.", "audio": "Sin audio (carrusel)", "tipo": "Carrusel", "ideal": "Resumen del año de una cuenta o marca"}, {"nombre": "Un estudio que me acabo de inventar", "que": "Una estadística falsa y divertida que halaga a tu audiencia, sobre un clip corto de lo que haces. Ej: 'Un estudio que me inventé dice que las que corren los domingos son 80% más felices'.", "audio": "Libre", "tipo": "Reel", "ideal": "Humor de nicho, comunidad"}, {"nombre": "Por favor dejen de pedirle a Santa", "que": "Clip corto de ti trabajando o entrenando con un texto 'humilde-presumido' sobre tu trabajo.", "audio": "Underneath the Tree (Kelly Clarkson)", "tipo": "Reel", "ideal": "Detrás de cámaras, día a día"}, {"nombre": "¿A dónde se fue tu dinero?", "que": "Una tarjeta 'paga' cada producto en fila al ritmo de un sonido de caja registradora navideño.", "audio": "Sonido de pago festivo", "tipo": "Reel", "ideal": "Mostrar productos o tu kit (zapatillas, lentes, geles)"}, {"nombre": "Mi café sonó raro esta mañana", "que": "Un sonido cotidiano provoca una cara de duda y de pronto arranca 'Last Christmas'.", "audio": "Last Christmas (Wham!)", "tipo": "Reel", "ideal": "Humor rápido, cualquier nicho"}, {"nombre": "Momento en cámara lenta", "que": "Tú en cámara lenta mientras la vida sigue alrededor, con una canción lenta de fondo.", "audio": "I'm With You (Avril Lavigne, versión lenta)", "tipo": "Reel", "ideal": "Estética, running al amanecer, lifestyle"}, {"nombre": "Nadie se fija en lo que te pones para...", "que": "Montaje de outfits mientras haces tu actividad, con el texto 'nadie se fija en lo que te pones para [tu nicho]'.", "audio": "Runaway (Kanye West)", "tipo": "Reel", "ideal": "Outfits de running con tus marcas"}, {"nombre": "Querido Santa", "que": "'Querido Santa, soy talla...' y terminas con lo que quieres: una carrera, unas zapatillas, un viaje.", "audio": "Last Christmas (instrumental)", "tipo": "Reel", "ideal": "Wishlist, colaboraciones con marcas"}, {"nombre": "Mi tipo de árbol de Navidad", "que": "Un árbol gráfico decorado con tus productos o favoritos en vez de adornos; los seguidores arman el suyo.", "audio": "Sin audio (imagen o carrusel)", "tipo": "Carrusel", "ideal": "Productos propios, marcas aliadas"}, {"nombre": "Cuenta regresiva de una cita", "que": "Muestras una sesión completa de principio a fin con la hora en pantalla (llegada, proceso, resultado).", "audio": "Original", "tipo": "Reel", "ideal": "Servicios: entreno, fisioterapia, salón, café"}, {"nombre": "Las 5 etapas de ser...", "que": "Cinco clips que pasan de emocionada a abrumada, con el título 'Las 5 etapas de ser [runner / emprendedora]'.", "audio": "Original", "tipo": "Reel", "ideal": "Humor identificable del nicho"}], "audios": ["All I Want for Christmas Is You (Mariah Carey): listas de deseos y antes/después", "Who You Share It With (Layup): montajes de gratitud de fin de año", "Them Changes (Thundercat): transiciones y día en mi vida", "Vogue (Madonna): outfits y poses al ritmo", "White Xmas (Sabrina Carpenter): anuncios de promos y sorteos"]};</script>
 <script>
 /* Versión propia (fuera de Claude): archivos guardados en este aparato (IndexedDB) y subtítulos automáticos en el navegador. */
 (function(){
@@ -990,6 +1050,125 @@ $('e-exp').onclick=()=>reproducir(true);
 $('e-stop').onclick=()=>{E.stop=true};
 function pintarEdicion(){if(!E.init){E.init=1;if(subsAuto())E.subs='auto'}eChips();eLista();$('e-para').textContent='Editando para: '+nombreCli(cliFiltro())+'. Sube tus clips en orden: los paso a vertical 9:16, quito los silencios, pongo subtítulos con la palabra clave en amarillo y música bajita.'}
 
+
+/* ---------- tendencias, nicho y estadísticas ---------- */
+let TEND=window.AV_TEND||{items:[],audios:[]};
+(async()=>{try{const db=await claude.use('db');if(!db)return;const s=await db.doc('tendencias/actual').get();if(s.exists){const d=s.data();if(d&&Array.isArray(d.items)&&String(d.semana||'')>=String(TEND.semana||'')){TEND=d;if(vista()==='tendencias')pintar()}}}catch(e){}})();
+const fmt=n=>n==null||isNaN(n)?'–':n>=1e6?(n/1e6).toFixed(1)+' M':n>=1e4?Math.round(n/1e3)+' mil':Math.round(n).toLocaleString('es');
+function copiarPedido(btn,txt,nota){navigator.clipboard.writeText(txt).then(()=>{nota.textContent='Copiado. Pégalo en Claude.'},()=>{nota.textContent='No se pudo copiar.'})}
+function agregarIdea(cid,it,btn){const p={id:uid(),titulo:String(it.titulo||'').slice(0,120),cliente:cid,red:REDES.includes(it.red)?it.red:'Instagram',formato:FORMATOS.includes(it.formato)?it.formato:'Reel',pilar:String(it.pilar||'').slice(0,60),objetivo:OBJETIVOS.includes(it.objetivo)?it.objetivo:'',estado:'Idea',fecha:'',notas:String(it.notas||'').slice(0,600),orden:Date.now(),guion:{}};
+  posts.push(p);guardar(p,true);btn.textContent='En el banco ✓';btn.disabled=true}
+function pintarTendencias(){
+  const cid=cliFiltro(),nom=nombreCli(cid);
+  $('t-act').textContent=TEND.actualizado?'Actualizado: '+TEND.actualizado:'';
+  $('t-nota').textContent=(TEND.nota||'')+' Toca "Adaptar" y Claude la convierte en una idea para '+nom+'.';
+  const cards=$('t-cards');cards.innerHTML='';
+  (TEND.items||[]).forEach(t=>{
+    const d=document.createElement('div');d.className='t-card';
+    d.innerHTML='<b>'+esc(t.nombre)+'</b><p>'+esc(t.que)+'</p><div class="tags"><span class="tag">'+esc(t.tipo||'Reel')+'</span>'+(t.audio?'<span class="tag g">♪ '+esc(t.audio)+'</span>':'')+'</div>'+(t.ideal?'<span class="nota">Ideal para: '+esc(t.ideal)+'</span>':'');
+    const b=document.createElement('button');b.className='btn sec';b.style.cssText='min-height:38px;padding:6px 10px;align-self:flex-start';b.textContent=sample?'Adaptar a '+nom:'Copiar pedido para Claude';
+    const res=document.createElement('div');
+    b.onclick=async()=>{
+      const pr=contexto(cid)+'\n\nTendencia de Instagram de esta semana: "'+t.nombre+'": '+t.que+(t.audio?' Audio: '+t.audio+'.':'')+'\nAdáptala a esta cuenta para que se sienta auténtica y no forzada, al servicio de su objetivo. ';
+      if(!sample){copiarPedido(b,pr+'Dame título, gancho de 3 segundos y cómo grabarlo en 3 pasos.',res);return}
+      b.disabled=true;b.textContent='Adaptando…';
+      try{const r=await sample.json(pr+'Responde SOLO con un objeto JSON con las claves "titulo" (máx. 70 caracteres), "gancho" (texto en pantalla o frase de los primeros 3 segundos), "como" (cómo grabarlo, 3 pasos cortos en un solo texto), "formato" (Reel o Carrusel), "objetivo" (uno de: '+OBJETIVOS.join(', ')+').',{modelTier:'default'});
+        res.className='res';res.innerHTML='<b>'+esc(r.titulo)+'</b><div><i>Gancho:</i> '+esc(r.gancho)+'</div><div style="margin-top:4px">'+esc(r.como)+'</div>';
+        const a=document.createElement('button');a.className='btn prim';a.style.cssText='min-height:36px;padding:6px 10px;margin-top:8px';a.textContent='Agregar al banco';
+        a.onclick=()=>agregarIdea(cid,{titulo:r.titulo,formato:r.formato,objetivo:r.objetivo,notas:'Tendencia: '+t.nombre+(t.audio?' (audio: '+t.audio+')':'')+'\nGancho: '+r.gancho+'\n'+r.como},a);res.appendChild(a);
+        b.textContent='Otra versión';
+      }catch(e){res.className='res';res.innerHTML='<span class="err">'+esc(errIA(e))+'</span>';b.textContent='Adaptar a '+nom}
+      b.disabled=false};
+    d.appendChild(b);d.appendChild(res);cards.appendChild(d)});
+  if(!(TEND.items||[]).length)cards.innerHTML='<p class="vacio">Todavía no hay tendencias cargadas.</p>';
+  $('t-audios').innerHTML=(TEND.audios||[]).map(a=>'<li>'+esc(a)+'</li>').join('');
+  $('t-fuentes').innerHTML=(TEND.fuentes||[]).length?'Fuentes: '+TEND.fuentes.filter(u=>/^https:\/\//.test(u)).map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener" style="color:var(--rojo)">'+esc(u.replace(/^https:\/\/(www\.)?/,'').split('/')[0])+'</a>').join(' · '):'';
+  pintarNicho();pintarStats();
+}
+function cuentaActual(){const cid=cliFiltro()||MI;let c=buscarC(cid);
+  if(!c&&cid===MI&&modo!=='cargando'){c={id:MI,nombre:'Mi marca',quien:'',objetivo:'',rubro:'',publico:'',tono:'',si:'',no:'',colores:'',notas:'',logo:null,archivos:[],inspo:[],pilares:DEF_MI.map(x=>Object.assign({},x))};clientes.push(c)}
+  return c}
+function pintarNicho(){
+  const c=cuentaActual(),cid=cliFiltro();$('n-tit').textContent='NICHO DE '+nombreCli(cid).toUpperCase();
+  const l=$('n-lista');l.innerHTML='';if(!c)return;
+  const ns=c.nicho||[];
+  if(!ns.length)l.innerHTML='<p class="vacio" style="text-align:left">Sin referentes todavía.</p>';
+  ns.forEach(n=>{const d=document.createElement('div');d.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)';
+    const ok=/^https:\/\//i.test(n.cuenta);
+    d.innerHTML='<div style="flex:1;min-width:0">'+(ok?'<a href="'+esc(n.cuenta)+'" target="_blank" rel="noopener" style="color:var(--rojo);font-weight:600;overflow-wrap:anywhere">'+esc(n.cuenta)+'</a>':'<b style="overflow-wrap:anywhere">'+esc(n.cuenta)+'</b>')+(n.nota?'<div style="font-size:14px">'+esc(n.nota)+'</div>':'')+'</div>';
+    const q=document.createElement('button');q.type='button';q.className='btn sec';q.style.cssText='min-height:34px;padding:4px 10px;font-size:13px';q.textContent='Quitar';
+    q.onclick=()=>{if(q.dataset.s!=='1'){q.dataset.s='1';q.textContent='¿Seguro?';return}c.nicho=(c.nicho||[]).filter(x=>x.id!==n.id);guardarCli(c,true);pintarNicho()};
+    d.appendChild(q);l.appendChild(d)});
+  $('n-ia').textContent=sample?'Analizar nicho con IA':'Copiar pedido para Claude';
+}
+$('n-f').onsubmit=e=>{e.preventDefault();const c=cuentaActual();if(!c)return;const a=$('n-cuenta').value.trim(),n=$('n-nota').value.trim();if(!a&&!n)return;
+  c.nicho=(c.nicho||[]).concat([{id:uid(),cuenta:a.slice(0,300),nota:n.slice(0,600)}]);guardarCli(c,true);$('n-cuenta').value='';$('n-nota').value='';pintarNicho()};
+function pedidoNicho(cid,c){
+  return contexto(cid)+'\n\nReferentes del nicho y lo que les funciona (anotado por la creadora):\n'+((c.nicho||[]).map(n=>'- '+n.cuenta+': '+n.nota).join('\n')||'(sin referentes: usa lo que sepas del rubro en general, sin inventar cuentas)')+
+    '\n\nTendencias de Instagram de esta semana: '+(TEND.items||[]).map(t=>t.nombre).join('; ')+
+    '\n\nAnaliza el nicho: qué patrones se repiten en lo que funciona (formatos, ganchos, temas, ritmo), qué huecos u oportunidades quedan libres para diferenciarse, y propone ideas concretas para esta cuenta.';
+}
+$('n-ia').onclick=async()=>{
+  const cid=cliFiltro(),c=cuentaActual(),r=$('n-res'),b=$('n-ia');if(!c)return;
+  if(!sample){copiarPedido(b,pedidoNicho(cid,c)+' Responde con: Patrones, Oportunidades y 5 ideas.',r);r.className='nota';return}
+  b.disabled=true;b.textContent='Analizando…';r.innerHTML='';
+  try{const x=await sample.json(pedidoNicho(cid,c)+'\nResponde SOLO con un objeto JSON con las claves "patrones" (arreglo de 3 a 5 frases), "oportunidades" (arreglo de 3 frases) e "ideas" (arreglo de 5 objetos con "titulo", "formato" (Reel, Carrusel o Video largo), "objetivo" (uno de: '+OBJETIVOS.join(', ')+') y "notas" (gancho en una frase)).',{modelTier:'default'});
+    const L=a=>'<ul>'+(Array.isArray(a)?a:[]).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>';
+    r.className='ia-res';r.innerHTML='<b>Patrones del nicho</b>'+L(x.patrones)+'<b>Oportunidades para ti</b>'+L(x.oportunidades)+'<b>Ideas</b>';
+    (Array.isArray(x.ideas)?x.ideas:[]).forEach(it=>{const d=document.createElement('div');d.className='it';d.style.cssText='display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)';
+      d.innerHTML='<div style="flex:1">'+esc(it.titulo)+'<small style="display:block;color:var(--muted)">'+esc([it.formato,it.objetivo].filter(Boolean).join(' · '))+(it.notas?' — '+esc(it.notas):'')+'</small></div>';
+      const a=document.createElement('button');a.className='btn sec';a.style.cssText='min-height:34px;padding:4px 10px';a.textContent='Agregar';a.onclick=()=>agregarIdea(cid,it,a);d.appendChild(a);r.appendChild(d)});
+  }catch(e){r.className='err';r.textContent=errIA(e)}
+  b.disabled=false;b.textContent='Analizar nicho con IA'};
+
+/* estadísticas desde el CSV de Meta Business Suite */
+function leerCSV(t){t=t.replace(/^﻿/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':',';
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}
+  if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+const COLS={fecha:['hora de publicacion','fecha de publicacion','publish time','fecha','date'],tipo:['tipo de publicacion','post type','tipo','type'],desc:['descripcion','description','texto','caption','titulo'],alcance:['alcance','reach','cuentas alcanzadas'],vistas:['reproducciones','visualizaciones','views','plays','impresiones','impressions'],likes:['me gusta','likes','reacciones'],coment:['comentarios','comments'],compart:['veces que se compartio','compartido','shares','compartir'],guard:['veces que se guardo','guardado','saves','guardados'],seg:['seguimientos','follows','nuevos seguidores'],link:['enlace','permalink','link']};
+function mapear(h){const n=h.map(x=>norm(x.replace(/\s+/g,' ')).replace(/\s/g,'')),m={};
+  Object.keys(COLS).forEach(k=>{for(const cand of COLS[k]){const c=norm(cand).replace(/\s/g,'');const i=n.findIndex((x,j)=>x===c&&!Object.values(m).includes(j));if(i>=0){m[k]=i;break}}
+    if(m[k]==null)for(const cand of COLS[k]){const c=norm(cand).replace(/\s/g,'');const i=n.findIndex((x,j)=>x.includes(c)&&!Object.values(m).includes(j));if(i>=0){m[k]=i;break}}});return m}
+const num=v=>{if(v==null)return null;const s=String(v).replace(/[^\d.,-]/g,'');if(!s)return null;const x=Number(s.includes(',')&&!s.includes('.')?s.replace(',','.'):s.replace(/,/g,''));return isNaN(x)?null:x};
+$('s-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const c=cuentaActual();if(!c)return;
+  try{const rows=leerCSV(await f.text());if(rows.length<2)throw new Error('El archivo está vacío.');
+    let hi=rows.findIndex(r=>{const m=mapear(r);return m.alcance!=null||m.likes!=null||m.vistas!=null});if(hi<0)throw new Error('No reconocí las columnas. Exporta en CSV desde Meta Business Suite → Estadísticas → Contenido.');
+    const m=mapear(rows[hi]);const filas=rows.slice(hi+1).map(r=>{const o={};Object.keys(m).forEach(k=>{o[k]=['fecha','tipo','desc','link'].includes(k)?String(r[m[k]]||'').trim():num(r[m[k]])});if(o.desc)o.desc=o.desc.slice(0,90);return o}).filter(o=>o.alcance!=null||o.likes!=null||o.vistas!=null).slice(0,300);
+    if(!filas.length)throw new Error('No encontré publicaciones con números en el archivo.');
+    c.stats={archivo:f.name.slice(0,80),fecha:clave(new Date()),filas};guardarCli(c,true);$('s-n').textContent='Cargado: '+filas.length+' publicaciones.';pintarStats();
+  }catch(err){$('s-n').textContent=(err&&err.message)||'No pude leer el archivo.'}};
+const interac=o=>(o.likes||0)+(o.coment||0)+(o.compart||0)+(o.guard||0);
+function pintarStats(){
+  const c=cuentaActual(),cid=cliFiltro(),r=$('s-res');$('s-tit').textContent='ESTADÍSTICAS DE '+nombreCli(cid).toUpperCase();r.innerHTML='';$('s-ia-acc').hidden=true;
+  if(!c||!c.stats||!(c.stats.filas||[]).length)return;
+  const F=c.stats.filas,prom=k=>{const v=F.map(o=>o[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const met=F.some(o=>o.alcance!=null)?'alcance':F.some(o=>o.vistas!=null)?'vistas':'likes';const mn={alcance:'alcance',vistas:'reproducciones',likes:'me gusta'}[met];
+  const tipos={};F.forEach(o=>{const t=o.tipo||'Sin tipo';(tipos[t]=tipos[t]||[]).push(o)});
+  const pt=Object.entries(tipos).map(([t,a])=>[t,a.reduce((s,o)=>s+(o[met]||0),0)/a.length,a.length]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...pt.map(x=>x[1]));
+  const top=F.slice().sort((a,b)=>(b[met]||0)-(a[met]||0)).slice(0,5);
+  r.innerHTML='<p class="nota" style="margin:8px 0 0">'+esc(c.stats.archivo)+' · subido '+esc(c.stats.fecha)+' · '+F.length+' publicaciones</p>'+
+    '<div class="s-kpi"><div><b>'+fmt(prom(met))+'</b><span>'+mn+' promedio por post</span></div><div><b>'+fmt(F.reduce((a,o)=>a+interac(o),0)/F.length)+'</b><span>interacciones promedio</span></div>'+
+    '<div><b>'+fmt(prom('guard'))+'</b><span>guardados promedio</span></div><div><b>'+fmt(prom('compart'))+'</b><span>compartidos promedio</span></div></div>'+
+    '<b style="display:block;margin-top:14px;font-size:14px">'+esc(mn[0].toUpperCase()+mn.slice(1))+' promedio por tipo</b>'+pt.map(([t,v,n])=>'<div class="s-bar"><span>'+esc(t)+' ('+n+')</span><span><i style="width:'+Math.max(3,v/mx*100)+'%"></i></span><span>'+fmt(v)+'</span></div>').join('')+
+    '<b style="display:block;margin-top:14px;font-size:14px">Top 5 por '+mn+'</b><div class="s-top">'+top.map(o=>'<div><span>'+esc(o.desc||o.tipo||'Publicación')+(o.fecha?' · '+esc(o.fecha.slice(0,10)):'')+'</span><span>'+fmt(o[met])+'</span></div>').join('')+'</div>';
+  $('s-ia-acc').hidden=false;$('s-ia').textContent=sample?'Analizar con IA':'Copiar pedido para Claude';
+}
+function pedidoStats(cid,c){const F=c.stats.filas.slice().sort((a,b)=>(b.alcance||b.vistas||0)-(a.alcance||a.vistas||0));
+  const lin=o=>[o.fecha&&o.fecha.slice(0,10),o.tipo,'"'+(o.desc||'')+'"','alcance '+(o.alcance??'–'),'vistas '+(o.vistas??'–'),'likes '+(o.likes??'–'),'coment '+(o.coment??'–'),'guard '+(o.guard??'–'),'compart '+(o.compart??'–')].filter(Boolean).join(' | ');
+  return contexto(cid)+'\n\nEstadísticas reales de sus publicaciones de Instagram (exportadas de Meta). Mejores primero:\n'+F.slice(0,15).map(lin).join('\n')+'\nPeores:\n'+F.slice(-8).map(lin).join('\n')+
+    '\n\nAnaliza qué está funcionando y qué no (formato, tema, gancho, día), sin inventar datos que no estén aquí, y di qué debería repetir, qué dejar y qué probar.'}
+$('s-ia').onclick=async()=>{const cid=cliFiltro(),c=cuentaActual(),r=$('s-ia-res'),b=$('s-ia');if(!c||!c.stats)return;
+  if(!sample){copiarPedido(b,pedidoStats(cid,c),r);r.className='nota';return}
+  b.disabled=true;b.textContent='Analizando…';r.innerHTML='';
+  try{const x=await sample.json(pedidoStats(cid,c)+'\nResponde SOLO con un objeto JSON con las claves "funciona" (arreglo de 3 a 4 frases), "no_funciona" (arreglo de 2 a 3), "repetir" (arreglo de 3 acciones concretas) y "probar" (arreglo de 3 ideas de posts).',{modelTier:'default'});
+    const L=a=>'<ul>'+(Array.isArray(a)?a:[]).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>';
+    r.className='ia-res';r.innerHTML='<b>Lo que funciona</b>'+L(x.funciona)+'<b>Lo que no está funcionando</b>'+L(x.no_funciona)+'<b>Repite esto</b>'+L(x.repetir)+'<b>Prueba esto</b>'+L(x.probar);
+  }catch(e){r.className='err';r.textContent=errIA(e)}
+  b.disabled=false;b.textContent='Analizar con IA'};
+
 function bajar(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('e-res-n').textContent='Descargado. Búscalo en tus descargas (en iPhone: app Archivos).'}
 /* ---------- empezar de cero ---------- */
 let resetPaso=0;
@@ -1005,13 +1184,13 @@ $('reset').onclick=async()=>{
 };
 
 /* ---------- vistas ---------- */
-const VISTAS=['calendario','guiones','clientes','edicion'];
+const VISTAS=['calendario','guiones','tendencias','clientes','edicion'];
 function vista(){const h=location.hash.slice(1);return VISTAS.includes(h)?h:'calendario'}
 function pintar(){
   const v=vista();
   pintarFiltro();
   VISTAS.forEach(n=>{$('v-'+n).hidden=v!==n;$('tab-'+n).className=v===n?'on':''});
-  if(v==='calendario')pintarCal();else if(v==='guiones')pintarGuiones();else if(v==='edicion')pintarEdicion();else pintarClientes();
+  if(v==='calendario')pintarCal();else if(v==='guiones')pintarGuiones();else if(v==='edicion')pintarEdicion();else if(v==='tendencias')pintarTendencias();else pintarClientes();
 }
 window.addEventListener('hashchange',()=>{editorDe=null;fichaDe=null;pintar()});
 pintar();
