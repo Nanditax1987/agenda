@@ -119,6 +119,15 @@ header{background:var(--negro);color:#fff;padding:16px max(3vw,14px) 0}
 .campo textarea,.campo input,.campo select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--bg);font-size:16px;line-height:1.5}
 .campo textarea{resize:vertical;min-height:76px}
 .campo textarea.alto{min-height:170px}
+.mat{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.mat a{flex:0 0 auto;display:block;width:84px;height:105px;border-radius:10px;overflow:hidden;background:#111;border:1px solid var(--line);position:relative}
+.mat img,.mat video{width:100%;height:100%;object-fit:cover;display:block}
+.mat a span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;padding:2px 5px;border-radius:6px}
+.res-g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.campo .res-g label{font-weight:400;font-size:12px;color:var(--muted);margin:0}
+.campo .res-g input{padding:8px;margin-top:3px}
+.ia-res{white-space:pre-wrap;font-size:14px;line-height:1.5;margin-top:8px}
+.tag.res{background:#FFD400;color:#000}
 .acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .nota{font-size:12.5px;color:var(--muted)}
 .err{color:var(--rojo);font-size:13px}
@@ -358,6 +367,22 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
   <div class="campo"><label>Estado</label><div class="chips est" id="m-estado"></div></div>
   <div class="campo"><label for="m-fecha">Día <span>(vacío = banco de ideas)</span></label><input type="date" id="m-fecha"></div>
   <div class="campo"><label for="m-notas">Notas</label><textarea id="m-notas" placeholder="Marca, música, ideas de toma…"></textarea></div>
+  <div class="campo" id="m-mat-c" hidden><label>Material</label><div class="mat" id="m-mat"></div></div>
+  <div class="campo res" id="m-res-c" hidden><label>Resultados <span>(anótalos a las 48 horas y otra vez a los 7 días)</span></label>
+    <input id="m-res-link" placeholder="Link del post (https://www.instagram.com/…)">
+    <div class="res-g">
+      <label>Alcance<input type="number" min="0" data-r="alcance"></label>
+      <label>Vistas<input type="number" min="0" data-r="vistas"></label>
+      <label>Me gusta<input type="number" min="0" data-r="likes"></label>
+      <label>Comentarios<input type="number" min="0" data-r="coment"></label>
+      <label>Guardados<input type="number" min="0" data-r="guard"></label>
+      <label>Compartidos<input type="number" min="0" data-r="comp"></label>
+      <label>Seguidores nuevos<input type="number" min="0" data-r="seg"></label>
+      <label>Medido el<input type="date" data-r="fecha"></label>
+    </div>
+    <p class="nota" id="m-res-tasa"></p>
+    <div id="m-res-ia" hidden><button class="btn sec" id="m-res-ia-b" type="button">¿Cómo le fue? Pregúntale a Claude</button><div class="ia-res" id="m-res-ia-t"></div></div>
+  </div>
   <div class="pie">
     <button class="btn sec" id="m-borrar" style="color:var(--rojo)">Borrar</button>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto">
@@ -485,7 +510,7 @@ function tarjeta(p){
     (cli&&filtro==='todos'?'<span class="tag" style="background:var(--negro);color:#fff">'+esc(cli.nombre)+'</span>':'')+
     [p.red,p.formato].filter(Boolean).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+
     (p.pilar?'<span class="tag g">'+esc(p.pilar)+'</span>':'')+
-    '<span class="tag est">'+esc(p.estado)+'</span></div>';
+    '<span class="tag est">'+esc(p.estado)+'</span>'+(p.res&&(p.res.alcance||p.res.vistas)?'<span class="tag res">📊 '+esc(numCorto(p.res.alcance||p.res.vistas))+(p.res.alcance?' alcance':' vistas')+'</span>':'')+'</div>';
   el.onclick=()=>abrir(p.id);
   el.onkeydown=e=>{if(e.key==='Enter')abrir(p.id)};
   el.ondragstart=e=>{e.dataTransfer.setData('text/plain',p.id);e.dataTransfer.effectAllowed='move';el.classList.add('drag')};
@@ -598,7 +623,7 @@ function chips(id,lista,campo,color){
   lista.forEach(it=>{const n=Array.isArray(it)?it[0]:it,txt=Array.isArray(it)?(color?it[0]:it[1]):it;
     const b=document.createElement('button');b.type='button';b.textContent=txt;
     if(color)b.style.setProperty('--c',it[1]);if(sel[campo]===n)b.className='on';
-    b.onclick=()=>{sel[campo]=((campo==='pilar'||campo==='objetivo')&&sel[campo]===n)?'':n;chips(id,lista,campo,color);if(campo==='cliente'){sel.pilar='';pilChips()}};c.appendChild(b)});
+    b.onclick=()=>{sel[campo]=((campo==='pilar'||campo==='objetivo')&&sel[campo]===n)?'':n;chips(id,lista,campo,color);if(campo==='cliente'){sel.pilar='';pilChips()}if(campo==='estado')verRes()};c.appendChild(b)});
 }
 function abrir(id,fecha){
   if(modo==='cargando')return;
@@ -608,6 +633,7 @@ function abrir(id,fecha){
   $('m-titulo').value=p?p.titulo:'';$('m-fecha').value=p?(p.fecha||''):(fecha||'');$('m-notas').value=p?(p.notas||''):'';
   $('m-borrar').style.visibility=p?'visible':'hidden';$('m-borrar').textContent='Borrar';
   $('m-guion').style.display=p?'':'none';
+  pintarMat(p);llenarRes(p);
   chips('m-cliente',[['','Mi marca']].concat(reales().map(c=>[c.id,c.nombre])),'cliente');
   chips('m-red',REDES,'red');chips('m-formato',FORMATOS,'formato');pilChips();chips('m-objetivo',OBJETIVOS,'objetivo');chips('m-estado',ESTADOS,'estado',true);
   $('modal').classList.add('on');setTimeout(()=>$('m-titulo').focus(),30);
@@ -616,6 +642,43 @@ const cerrar=()=>{$('modal').classList.remove('on');editando=null};
 $('m-cancelar').onclick=cerrar;
 $('modal').onclick=e=>{if(e.target.id==='modal')cerrar()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
+const numCorto=n=>{n=+n;return n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' M':n>=1e4?Math.round(n/1e3)+' mil':n.toLocaleString('es')};
+const RES_K=['alcance','vistas','likes','coment','guard','comp','seg'];
+function pintarMat(p){
+  const m=(p&&p.material)||[],c=$('m-mat');c.innerHTML='';$('m-mat-c').hidden=!m.length;
+  m.forEach(a=>{if(!/^\/_blob\//.test(a.url||''))return;const l=document.createElement('a');l.href=a.url;l.target='_blank';l.rel='noopener';l.title=a.nombre||'';
+    if(/^video/.test(a.tipo||'')){const v=document.createElement('video');v.src=a.url;v.muted=true;v.preload='metadata';l.appendChild(v)}
+    else{const i=document.createElement('img');i.src=a.url;i.loading='lazy';i.alt=a.nombre||'';l.appendChild(i)}
+    const sp=document.createElement('span');sp.textContent=a.nombre||'';l.appendChild(sp);c.appendChild(l)});
+}
+function verRes(){$('m-res-c').hidden=!(editando&&(sel.estado==='Publicado'||sel.estado==='Programado'))}
+function llenarRes(p){
+  const r=(p&&p.res)||{};$('m-res-link').value=r.link||'';
+  document.querySelectorAll('#m-res-c [data-r]').forEach(i=>{i.value=r[i.dataset.r]??''});
+  $('m-res-ia-t').textContent='';$('m-res-ia').hidden=!sample;verRes();tasaRes();
+}
+function leerRes(){
+  const r={};const l=$('m-res-link').value.trim();if(/^https:\/\//.test(l))r.link=l.slice(0,300);
+  document.querySelectorAll('#m-res-c [data-r]').forEach(i=>{const v=i.value.trim();if(v==='')return;r[i.dataset.r]=i.type==='number'?Math.max(0,+v):v});
+  return Object.keys(r).length?r:null;
+}
+function tasaRes(){
+  const r=leerRes()||{},base=r.alcance||r.vistas,int=(r.likes||0)+(r.coment||0)+(r.guard||0)+(r.comp||0);
+  $('m-res-tasa').textContent=base&&int?'Interacción: '+(int*100/base).toFixed(1).replace('.',',')+' % de '+(r.alcance?'las personas alcanzadas':'las vistas')+' (me gusta + comentarios + guardados + compartidos).':'';
+}
+document.querySelectorAll('#m-res-c [data-r]').forEach(i=>i.oninput=tasaRes);
+$('m-res-ia-b').onclick=async()=>{
+  const p=editando&&buscarP(editando),r=leerRes();const t=$('m-res-ia-t'),b=$('m-res-ia-b');
+  if(!p||!r||!(r.alcance||r.vistas)){t.textContent='Primero anota al menos el alcance o las vistas.';return}
+  const otros=posts.filter(o=>o.id!==p.id&&o.res&&(o.res.alcance||o.res.vistas)&&(o.cliente||'')===(p.cliente||'')).slice(-12)
+    .map(o=>'- '+o.titulo+' ('+o.formato+', '+(o.fecha||'s/f')+'): '+JSON.stringify(o.res)).join('\n');
+  b.disabled=true;t.textContent='Pensando…';
+  try{const out=await sample.json(contexto(p.cliente)+'\n\nPost: '+p.titulo+'\nRed: '+p.red+' · Formato: '+p.formato+' · Objetivo: '+(p.objetivo||'sin definir')+' · Publicado: '+(p.fecha||'s/f')+'\nResultados: '+JSON.stringify(r)+(otros?'\nOtros posts de la misma cuenta, para comparar:\n'+otros:'\n(No hay otros posts con resultados para comparar todavía.)')+
+    '\n\nDime en español de Panamá, cercano y corto (máximo 5 líneas, sin títulos ni markdown): 1) cómo le fue según su objetivo, mirando qué métricas importan para ese objetivo (guardados y compartidos pesan más que me gusta); 2) una cosa concreta para repetir o cambiar en el próximo. '+REGLAS+' No inventes promedios de la industria. Responde SOLO con un objeto JSON con la clave "lectura" (texto).',{modelTier:'default'});
+    t.textContent=(out&&out.lectura)||'No llegó respuesta.'}
+  catch(e){t.textContent='No se pudo preguntar ahora.'}
+  b.disabled=false;
+};
 function guardarModal(){
   const t=$('m-titulo').value.trim();if(!t){$('m-titulo').focus();$('m-titulo').style.borderColor='var(--rojo)';return null}
   $('m-titulo').style.borderColor='';
@@ -623,6 +686,7 @@ function guardarModal(){
   if(!p){p={id:uid(),guion:{},orden:Date.now()};posts.push(p)}
   const nf=$('m-fecha').value||'';if(p.fecha!==nf)p.orden=Date.now();
   Object.assign(p,{titulo:t,cliente:sel.cliente,red:sel.red,formato:sel.formato,pilar:sel.pilar,objetivo:sel.objetivo,estado:sel.estado,fecha:nf,notas:$('m-notas').value.trim()});
+  const r=leerRes();if(r||p.res)p.res=r||{};
   guardar(p,true);cerrar();pintar();return p;
 }
 $('m-guardar').onclick=guardarModal;
@@ -1212,6 +1276,22 @@ function modoLocal(msg){
 }
 function escribiendo(){const a=document.activeElement;return a&&a.closest&&(a.closest('#editor')||a.closest('#ficha'))&&/TEXTAREA|INPUT/.test(a.tagName)}
 function fusionar(snap,actual){return snap.docs.map(d=>{const r=Object.assign({},d.data());const l=actual.find(x=>x.id===r.id);return timers[r.id]&&l?l:r})}
+async function importarBandeja(db){
+  let n=0;
+  try{const snap=await db.collection('bandeja').get();
+    for(const d of snap.docs){const x=d.data()||{},q=x.post;if(x.tipo!=='post'||!q)continue;
+      const id=String(q.id||uid()).slice(0,60);
+      if(!buscarP(id)){
+        const p={id,titulo:String(q.titulo||'').slice(0,120),cliente:q.cliente&&buscarC(q.cliente)?q.cliente:'',red:REDES.includes(q.red)?q.red:'Instagram',formato:FORMATOS.includes(q.formato)?q.formato:'Reel',
+          pilar:String(q.pilar||'').slice(0,60),objetivo:OBJETIVOS.includes(q.objetivo)?q.objetivo:'',estado:ESTADOS.some(e=>e[0]===q.estado)?q.estado:'Idea',fecha:/^\d{4}-\d\d-\d\d$/.test(q.fecha||'')?q.fecha:'',
+          notas:String(q.notas||'').slice(0,3000),orden:Date.now()+n,guion:typeof q.guion==='object'&&q.guion?JSON.parse(JSON.stringify(q.guion)):{},
+          material:(Array.isArray(q.material)?q.material:[]).filter(m=>m&&/^\/_blob\//.test(m.url||'')).slice(0,20).map(m=>({url:String(m.url),nombre:String(m.nombre||'').slice(0,80),tipo:String(m.tipo||'').slice(0,40)})),res:{}};
+        posts.push(p);guardar(p,true);n++}
+      try{await db.doc('bandeja/'+d.id).delete()}catch(e){}
+    }
+  }catch(e){}
+  if(n){aviso('Claude te dejó '+n+(n>1?' posts':' post')+' en el calendario');if(!escribiendo()){editorDe=null;fichaDe=null;pintar()}}
+}
 (async()=>{
   const limite=setTimeout(()=>modoLocal('Guardado en este aparato'),15000);
   try{
@@ -1221,7 +1301,7 @@ function fusionar(snap,actual){return snap.docs.map(d=>{const r=Object.assign({}
     colP=db.collection('data/users/'+id);
     colC=db.collection('data/users/'+id+'/lists/clientes');
     let listoP=false,listoC=false;
-    const listo=()=>{if(listoP&&listoC&&modo==='cargando'){clearTimeout(limite);modo='nube';aviso('Guardado en tu cuenta')}
+    const listo=()=>{if(listoP&&listoC&&modo==='cargando'){clearTimeout(limite);modo='nube';aviso('Guardado en tu cuenta');importarBandeja(db)}
       if(modo!=='nube'||escribiendo())return;editorDe=null;fichaDe=null;pintar()};
     const err=()=>{clearTimeout(limite);modoLocal('Sin conexión: guardando en este navegador')};
     colP.onSnapshot(snap=>{if(modo==='local')return;if(!listoP&&snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
