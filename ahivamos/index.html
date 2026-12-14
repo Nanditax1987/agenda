@@ -294,7 +294,10 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
       <div class="campo"><label>Quitar silencios</label><div class="chips" id="e-sil"></div></div>
       <div class="campo"><label>Subtítulos</label><div class="chips" id="e-subs"></div>
         <textarea id="e-texto" placeholder="Escribe lo que dices en el video. Lo reparto en frases de 3 palabras a lo largo del video." hidden></textarea>
-        <p class="nota" id="e-subs-n"></p></div>
+        <p class="nota" id="e-subs-n"></p>
+        <div class="ia-res" id="e-pedir" hidden><b>¿Subtítulos automáticos? Pídeselo a Claude</b>
+          <p style="margin:6px 0">En tu chat de edición con Claude, sube el video (y la canción si quieres) y pega este pedido. Te lo devuelve listo: sin silencios, subtítulos grandes de 3 palabras con la clave en amarillo, música bajita y 9:16 para Instagram.</p>
+          <button class="btn neg" type="button" id="e-pedir-b">Copiar pedido "edita este video"</button> <span class="nota" id="e-pedir-n"></span></div></div>
       <div class="campo"><label for="e-amarillo">Palabras en amarillo <span>· separadas por coma (si lo dejas vacío, elijo la más fuerte de cada frase)</span></label><input id="e-amarillo" placeholder="Ej: entreno, 42K, domingo"></div>
       <div class="campo"><label for="e-gancho">Texto de gancho <span>· opcional, sale los primeros 3 segundos</span></label><input id="e-gancho" placeholder="Ej: Cómo entreno sin perder mi vida social"></div>
       <div class="campo"><label>Música <span>· opcional, libre de derechos (las de tendencia ponlas en Instagram)</span></label>
@@ -889,7 +892,8 @@ function eChips(){
   if(!ops.some(o=>o[0]===E.subs))E.subs=ops[0][0];
   const c=$('e-subs');c.innerHTML='';ops.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(E.subs===v)b.className='on';b.onclick=()=>{E.subs=v;E.plan=null;eChips()};c.appendChild(b)});
   $('e-texto').hidden=E.subs!=='manual';
-  $('e-subs-n').textContent=E.subs==='auto'?'Escucho tu voz y escribo los subtítulos solos. La primera vez descarga el reconocedor de voz (unos 80 MB), luego queda guardado.':subsAuto()?'':'Los subtítulos automáticos están en la versión propia de Ahí Vamos (fuera de Claude).';
+  $('e-subs-n').textContent=E.subs==='auto'?'Escucho tu voz y escribo los subtítulos solos. La primera vez descarga el reconocedor de voz (unos 80 MB), luego queda guardado.':subsAuto()?'':'';
+  const pc=$('e-pedir');if(pc)pc.hidden=subsAuto();
 }
 function eLista(){
   const l=$('e-lista');l.innerHTML='';
@@ -1045,6 +1049,9 @@ function mostrarRes(plan){
     try{const a=await assets.upload(new File([E.blob],nombre,{type:E.blob.type}));c.archivos=(c.archivos||[]).concat([{id:a.id,nombre,tipo:E.blob.type,cat:'Videos editados',size:E.blob.size,fecha:clave(new Date())}]);guardarCli(c,true);b.textContent='Guardado en Material';fichaDe=null}
     catch(e){b.disabled=false;b.textContent='Reintentar guardar';$('e-res-n').textContent='No se pudo guardar: '+((e&&e.message)||'intenta de nuevo')}};
 }
+$('e-pedir-b').onclick=async()=>{const am=$('e-amarillo').value.trim(),g=$('e-gancho').value.trim();
+  const t='Edita este video'+(E.musica?' con esta música ('+E.musica.name+')':'')+(am?', pon en amarillo las palabras: '+am:'')+(E.sil==='No quitar'?', sin quitar silencios':'')+(g?'. Texto de gancho al inicio: "'+g+'"':'')+'. Cuenta: '+nombreCli(cliFiltro())+'.';
+  try{await navigator.clipboard.writeText(t);$('e-pedir-n').textContent='Copiado. Pégalo en tu chat de edición con Claude.'}catch(e){$('e-pedir-n').textContent=t}};
 $('e-prev').onclick=()=>reproducir(false);
 $('e-exp').onclick=()=>reproducir(true);
 $('e-stop').onclick=()=>{E.stop=true};
