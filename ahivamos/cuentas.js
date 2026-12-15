@@ -1,0 +1,258 @@
+/* Ahí Vamos: cuentas de usuario (Firebase). Cada persona entra con su correo y sus datos se guardan en la nube, separados.
+   Si AV_CONFIG.firebase no está configurado, este archivo no hace nada y la suite sigue guardando en el aparato. */
+(function(){
+  const C=window.AV_CONFIG||{},F=window.AV_FIREBASE;
+  if(!C.firebase||!F)return;
+  const DIAS=Number(C.diasPrueba)||14,P=C.pago||{};
+  let listoOk;window.AV_LISTO=new Promise(r=>{listoOk=r});
+
+  const app=F.initializeApp(C.firebase);
+  const auth=F.getAuth(app);auth.languageCode='es';
+  let fs;
+  try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}
+  catch(e){fs=F.initializeFirestore(app,{})}
+  const st=C.archivosEnNube?F.getStorage(app):null;
+  if(C.emulador){F.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(fs,'127.0.0.1',8080);if(st)F.connectStorageEmulator(st,'127.0.0.1',9199)}
+
+  /* ---------- utilidades ---------- */
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ms=t=>t&&t.toMillis?t.toMillis():(t instanceof Date?t.getTime():(typeof t==='number'?t:null));
+  const fecha=m=>new Date(m).toLocaleDateString('es-PA',{day:'numeric',month:'short',year:'numeric'});
+  function vence(c){if(!c)return 0;const cr=ms(c.creada)||Date.now();return Math.max(ms(c.activaHasta)||0,cr+DIAS*864e5)}
+  const activa=c=>!!c&&!c.bloqueada&&vence(c)>Date.now();
+  const ERR={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'No hay una cuenta con ese correo.',
+    'auth/email-already-in-use':'Ya hay una cuenta con ese correo. Entra con tu contraseña.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.',
+    'auth/invalid-email':'Revisa el correo, parece que tiene un error.','auth/missing-password':'Escribe tu contraseña.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos y prueba otra vez.',
+    'auth/network-request-failed':'No hay conexión. Revisa tu internet.','auth/unauthorized-domain':'Este sitio todavía no está autorizado en Firebase (Authentication → Configuración → Dominios autorizados).'};
+  const msgErr=e=>ERR[e&&e.code]||('Algo salió mal'+(e&&e.code?' ('+e.code+')':'')+'. Prueba otra vez.');
+
+  /* ---------- pantalla de acceso ---------- */
+  const css=document.createElement('style');
+  css.textContent=`#acceso{position:fixed;inset:0;z-index:9999;background:var(--negro,#0a0a0a);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#acceso[hidden]{display:none}
+#acceso .ac-caja{width:min(420px,100%);background:#151515;border:1px solid #2b2b2b;border-radius:18px;padding:26px 22px}
+#acceso h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:40px;margin:0 0 2px;letter-spacing:.3px}
+#acceso .ac-raya{display:block;width:34px;height:5px;background:var(--rojo,#d9212e);border-radius:3px;margin-bottom:12px}
+#acceso p{color:#bdbdbd;margin:6px 0 16px}
+#acceso label{display:block;font-size:13px;color:#bdbdbd;margin:12px 0 4px}
+#acceso input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0e0e0e;color:#fff;font-size:16px}
+#acceso .ac-btn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--rojo,#d9212e);color:#fff;font-weight:700;font-size:16px}
+#acceso .ac-btn.sec{background:#262626}
+#acceso .ac-link{background:none;border:0;color:#bdbdbd;text-decoration:underline;padding:8px 0;font-size:14px}
+#acceso .ac-tabs{display:flex;gap:6px;margin:14px 0 4px}
+#acceso .ac-tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid #333;background:#0e0e0e;color:#bdbdbd;font-weight:600}
+#acceso .ac-tabs button.on{background:#fff;color:#0a0a0a;border-color:#fff}
+#acceso .ac-msg{min-height:20px;margin-top:12px;font-size:14px;color:#ffb4ba}
+#acceso .ac-msg.ok{color:#9be3b0}
+#acceso .ac-dato{background:#0e0e0e;border:1px solid #2b2b2b;border-radius:12px;padding:12px;margin:8px 0;white-space:pre-wrap}
+#acceso .ac-dato b{display:block;font-size:12px;color:#9c9c9c;font-weight:600;margin-bottom:2px}
+#av-admin{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto}
+#av-admin[hidden]{display:none}
+#av-admin .ad-caja{width:min(860px,100%);background:var(--card,#fff);color:var(--ink,#111);border-radius:18px;padding:20px}
+#av-admin h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px;margin:0}
+#av-admin .ad-fila{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;margin-top:10px;display:grid;gap:8px}
+#av-admin .ad-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+#av-admin .ad-est{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--soft,#eee)}
+#av-admin .ad-est.ok{background:#16a34a;color:#fff}#av-admin .ad-est.no{background:var(--rojo,#d9212e);color:#fff}
+#av-admin .ad-acc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#av-admin .ad-acc select,#av-admin .ad-acc input{padding:8px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--bg,#fff);min-height:38px}
+#av-admin button{padding:8px 12px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);min-height:38px}
+#av-admin button.rojo{background:var(--rojo,#d9212e);color:#fff;border-color:var(--rojo,#d9212e)}
+#av-admin small{color:var(--muted,#666)}
+.av-usuario{color:#bdbdbd}.av-usuario button{background:none;border:0;color:#bdbdbd;text-decoration:underline;padding:0;font-size:12px}`;
+  document.head.appendChild(css);
+  let caja=null;
+  function pantalla(html){
+    if(!caja){caja=document.createElement('div');caja.id='acceso';(document.body||document.documentElement).appendChild(caja)}
+    caja.hidden=false;caja.innerHTML='<div class="ac-caja"><h1>AHÍ VAMOS</h1><span class="ac-raya"></span>'+html+'</div>';
+    return id=>caja.querySelector('#'+id);
+  }
+  function ocultar(){if(caja)caja.hidden=true}
+  const $=id=>document.getElementById(id);
+
+  let nombrePend='',duenaUid=null;
+  function login(tab){
+    tab=tab||'entrar';
+    const q=pantalla('<p>Tu suite de contenido: calendario, guiones, cuentas y editor de reels.</p>'+
+      '<div class="ac-tabs"><button id="t-e" class="'+(tab==='entrar'?'on':'')+'">Entrar</button><button id="t-c" class="'+(tab==='crear'?'on':'')+'">Crear cuenta</button></div>'+
+      '<form id="ac-f" novalidate>'+(tab==='crear'?'<label for="ac-n">Tu nombre</label><input id="ac-n" autocomplete="name" maxlength="80">':'')+
+      '<label for="ac-e">Correo</label><input id="ac-e" type="email" autocomplete="email" inputmode="email">'+
+      '<label for="ac-p">Contraseña</label><input id="ac-p" type="password" autocomplete="'+(tab==='crear'?'new-password':'current-password')+'" minlength="6">'+
+      '<button class="ac-btn" id="ac-ok" type="submit">'+(tab==='crear'?'Crear mi cuenta':'Entrar')+'</button></form>'+
+      (tab==='entrar'?'<button class="ac-link" id="ac-olv">Olvidé mi contraseña</button>':'<p style="font-size:13px;margin-top:10px">Tienes '+DIAS+' días de prueba gratis.</p>')+
+      '<div class="ac-msg" id="ac-m" role="status"></div>');
+    q('t-e').onclick=()=>login('entrar');q('t-c').onclick=()=>login('crear');
+    const m=q('ac-m');
+    q('ac-f').onsubmit=async ev=>{ev.preventDefault();m.className='ac-msg';
+      const e=q('ac-e').value.trim(),p=q('ac-p').value;
+      if(tab==='crear'&&!q('ac-n').value.trim()){m.textContent='Escribe tu nombre.';return}
+      q('ac-ok').disabled=true;m.textContent=tab==='crear'?'Creando tu cuenta…':'Entrando…';
+      try{
+        if(tab==='crear'){nombrePend=q('ac-n').value.trim().slice(0,80);const r=await F.createUserWithEmailAndPassword(auth,e,p);try{await F.updateProfile(r.user,{displayName:nombrePend})}catch(x){}}
+        else await F.signInWithEmailAndPassword(auth,e,p);
+      }catch(x){m.textContent=msgErr(x);q('ac-ok').disabled=false}};
+    if(q('ac-olv'))q('ac-olv').onclick=async()=>{const e=q('ac-e').value.trim();if(!e){m.className='ac-msg';m.textContent='Escribe tu correo arriba y toca otra vez.';return}
+      try{await F.sendPasswordResetEmail(auth,e);m.className='ac-msg ok';m.textContent='Listo. Te mandé un correo para cambiar la contraseña (revisa también spam).'}catch(x){m.className='ac-msg';m.textContent=msgErr(x)}};
+    setTimeout(()=>{const f=q(tab==='crear'?'ac-n':'ac-e');if(f)f.focus()},30);
+  }
+
+  function vencida(c){
+    const d=(t,v)=>v?'<div class="ac-dato"><b>'+t+'</b>'+esc(v)+'</div>':'';
+    const link=P.contacto&&/^https?:\/\//.test(P.contacto)?'<a class="ac-btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(P.contacto)+'" target="_blank" rel="noopener">Mandar comprobante</a>':d('Manda tu comprobante a',P.contacto);
+    const q=pantalla('<p>'+(c&&c.bloqueada?'Tu acceso está en pausa.':'Tu '+(ms(c&&c.activaHasta)?'plan':'prueba gratis')+' terminó el '+fecha(vence(c))+'.')+' Todo lo que guardaste sigue aquí: en cuanto se confirme tu pago, vuelves a entrar como siempre.</p>'+
+      d('Precio',P.precio)+d('Yappy',P.yappy)+d('Transferencia',P.transferencia)+link+
+      '<button class="ac-btn sec" id="ac-re">Ya pagué, revisar otra vez</button><button class="ac-link" id="ac-out">Salir</button>');
+    q('ac-re').onclick=()=>location.reload();q('ac-out').onclick=salir;
+  }
+  async function salir(){try{await F.signOut(auth)}catch(e){}location.reload()}
+
+  /* ---------- datos en la nube (misma forma que la base de Claude) ---------- */
+  let uid=null;
+  const mapa=p=>p==='bandeja'||p.startsWith('bandeja/')?'data/users/'+uid+'/lists/'+p:p;
+  const dec=d=>d&&typeof d.j==='string'?(()=>{try{return JSON.parse(d.j)}catch(e){return {}}})():d;
+  const enc=o=>({j:JSON.stringify(o),t:F.serverTimestamp()});
+  function docA(path){const d=F.doc(fs,mapa(path));return{id:d.id,
+    set:o=>F.setDoc(d,enc(o)),delete:()=>F.deleteDoc(d),
+    get:async()=>{const s=await F.getDoc(d);const v=s.exists()?dec(s.data()):undefined;return{id:s.id,exists:s.exists(),data:()=>v}}}}
+  const snapDe=qs=>({docs:qs.docs.map(d=>{const v=dec(d.data());return{id:d.id,exists:true,data:()=>v}}),metadata:{fromCache:qs.metadata.fromCache}});
+  function colA(path){const c=F.collection(fs,mapa(path));return{
+    doc:id=>docA(mapa(path)+'/'+id),
+    get:async()=>snapDe(await F.getDocs(c)),
+    onSnapshot:(cb,err)=>{let ult=null;return F.onSnapshot(c,{includeMetadataChanges:true},qs=>{
+      // Aviso también cuando la respuesta del servidor llega igual a la copia guardada (si no, la suite se queda en "Cargando…").
+      const soloMeta=ult!==null&&!qs.docChanges().length;const antes=ult;ult=qs.metadata.fromCache;
+      if(soloMeta&&!(antes===true&&ult===false))return;cb(snapDe(qs))},err)}}}
+  const dbA={collection:colA,doc:docA};
+
+  let assetsP=null;
+  function assetsNube(){
+    if(assetsP)return assetsP;
+    assetsP=(async()=>{window.AV_URLS=window.AV_URLS||{};
+      const raiz='u/'+uid+'/';
+      try{const l=await F.listAll(F.ref(st,raiz));await Promise.all(l.items.map(async it=>{try{window.AV_URLS[it.name]=await F.getDownloadURL(it)}catch(e){}}))}catch(e){}
+      return Object.freeze({
+        upload:async b=>{const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),r=F.ref(st,raiz+id);
+          try{await F.uploadBytes(r,b,{contentType:b.type||'application/octet-stream'})}catch(e){throw new Error('No se pudo subir el archivo. Revisa tu conexión.')}
+          const url=await F.getDownloadURL(r);window.AV_URLS[id]=url;return{id,url,sizeBytes:b.size,contentType:b.type}},
+        delete:async id=>{try{await F.deleteObject(F.ref(st,raiz+id))}catch(e){}delete window.AV_URLS[id]},
+        list:async()=>({assets:Object.keys(window.AV_URLS).map(id=>({id})),usage:{}})});
+    })();
+    return assetsP;
+  }
+  const base=window.claude&&window.claude.use;
+  window.claude={use:async n=>{await window.AV_LISTO;
+    if(n==='db')return dbA;
+    if(n==='user')return{id:async()=>uid};
+    if(n==='assets'&&st)return assetsNube();
+    return base?base(n):null}};
+
+  /* ---------- subir lo que había en este aparato ---------- */
+  const LS='nanditax-suite-v1',LSC='nanditax-suite-clientes-v1';
+  async function migrar(){
+    const marca='av-migrado-'+uid;
+    if(localStorage.getItem(marca))return;
+    let p=[],c=[];try{p=JSON.parse(localStorage.getItem(LS))||[]}catch(e){}try{c=JSON.parse(localStorage.getItem(LSC))||[]}catch(e){}
+    if(!p.length&&!c.length){localStorage.setItem(marca,'1');return}
+    let ya=0;try{ya=(await F.getDocs(F.collection(fs,'data/users/'+uid))).size}catch(e){}
+    if(ya){localStorage.setItem(marca,'1');return}
+    await new Promise(fin=>{
+      const q=pantalla('<p>En este aparato tienes '+p.length+(p.length===1?' post':' posts')+' y '+c.length+(c.length===1?' cuenta':' cuentas')+' guardados de antes. ¿Los subo a tu cuenta para verlos en cualquier aparato?</p>'+
+        '<button class="ac-btn" id="ac-si">Sí, subirlos</button><button class="ac-btn sec" id="ac-no">No, empezar de cero</button><div class="ac-msg" id="ac-m"></div>');
+      q('ac-no').onclick=()=>{localStorage.setItem(marca,'1');fin()};
+      q('ac-si').onclick=async()=>{q('ac-si').disabled=true;q('ac-m').className='ac-msg ok';q('ac-m').textContent='Subiendo…';
+        try{const todos=p.map(o=>['data/users/'+uid,o]).concat(c.map(o=>['data/users/'+uid+'/lists/clientes',o])).filter(x=>x[1]&&x[1].id);
+          for(let i=0;i<todos.length;i+=400){const b=F.writeBatch(fs);todos.slice(i,i+400).forEach(([col,o])=>b.set(F.doc(fs,col+'/'+String(o.id)),enc(o)));await b.commit()}
+          localStorage.setItem(marca,'1');fin()}
+        catch(e){q('ac-si').disabled=false;q('ac-m').className='ac-msg';q('ac-m').textContent='No se pudo subir: '+msgErr(e)}};
+    });
+  }
+
+  /* ---------- personalizar la suite para quien entró ---------- */
+  function personalizar(u,c,admin){
+    const nombre=(c&&c.nombre)||u.displayName||(u.email||'').split('@')[0]||'Mi marca';
+    window.AV_HANDLE=admin?'@nanditax':nombre;
+    window.AV_INICIAL=(nombre[0]||'M').toUpperCase();
+    if(!admin){
+      window.AV_DEF_MI=[{id:'p1',nombre:'Educar',desc:'Tips, pasos y respuestas a lo que más te preguntan',frec:2},
+        {id:'p2',nombre:'Inspirar',desc:'Tu historia, tu proceso y lo que te mueve',frec:2},
+        {id:'p3',nombre:'Detrás de cámaras',desc:'Tu día a día y cómo trabajas',frec:1},
+        {id:'p4',nombre:'Vender',desc:'Tus productos o servicios, ofertas y testimonios',frec:1}];
+      window.AV_PERFIL_TXT='Creador(a) de contenido. Toma su perfil, público y tono de la ficha "Mi marca".';
+    }
+    const poner=()=>{
+      const s=document.querySelector('.marca span');if(s)s.textContent='Suite de contenido · '+nombre;
+      const e=document.querySelector('.estado-sync');if(!e||e.querySelector('.av-usuario'))return;
+      if(!admin)[...e.querySelectorAll('a')].forEach(a=>{if(/claude\.ai/.test(a.href)){const prev=a.previousSibling;if(prev&&prev.nodeType===3)prev.remove();a.remove()}});
+      const w=document.createElement('span');w.className='av-usuario';
+      w.innerHTML=' · '+esc(u.email||nombre)+(admin?' · <button id="av-adm">Clientas</button>':'')+' · <button id="av-salir">Salir</button>';
+      e.appendChild(w);$('av-salir').onclick=salir;if(admin)$('av-adm').onclick=panel;
+      if(!admin){const d=Math.ceil((vence(c)-Date.now())/864e5);if(!ms(c.activaHasta)&&d<=DIAS){const t=document.createElement('span');t.className='av-usuario';t.textContent=' · Prueba: '+d+(d===1?' día':' días');e.appendChild(t)}}
+    };
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',poner);else poner();
+  }
+
+  /* ---------- panel de clientas (solo la dueña) ---------- */
+  async function panel(){
+    let w=$('av-admin');if(!w){w=document.createElement('div');w.id='av-admin';document.body.appendChild(w);w.onclick=e=>{if(e.target===w)w.hidden=true}}
+    w.hidden=false;w.innerHTML='<div class="ad-caja"><div class="ad-top"><h2>CLIENTAS</h2><button id="ad-x">Cerrar</button></div><p id="ad-r"><small>Cargando…</small></p><div id="ad-l"></div></div>';
+    $('ad-x').onclick=()=>{w.hidden=true};
+    let lista=[];
+    try{lista=(await F.getDocs(F.collection(fs,'cuentas'))).docs.map(d=>Object.assign({uid:d.id},d.data()))}catch(e){$('ad-r').innerHTML='<small>No se pudo leer: '+esc(msgErr(e))+'</small>';return}
+    lista.sort((a,b)=>(ms(b.creada)||0)-(ms(a.creada)||0));
+    const act=lista.filter(activa).length,pag=lista.filter(c=>activa(c)&&ms(c.activaHasta)>Date.now()).length;
+    $('ad-r').innerHTML='<small>'+lista.length+' cuentas · '+act+' con acceso · '+pag+' con plan pagado. Al registrar un pago, el plan se extiende desde hoy o desde su vencimiento si aún no vence.</small>';
+    const l=$('ad-l');l.innerHTML='';
+    lista.forEach(c=>{
+      const on=activa(c),pagado=ms(c.activaHasta)>Date.now(),f=document.createElement('div');f.className='ad-fila';
+      const pagos=(c.pagos||[]).slice(-3).reverse().map(x=>fecha(x.fecha)+': '+esc(x.medio)+(x.monto?' '+esc(x.monto):'')+(x.ref?' · ref '+esc(x.ref):'')+' (+'+x.meses+(x.meses===1?' mes)':' meses)')).join('<br>');
+      f.innerHTML='<div class="ad-top"><div><b>'+esc(c.nombre||'(sin nombre)')+'</b><br><small>'+esc(c.email)+' · desde '+(ms(c.creada)?fecha(ms(c.creada)):'hoy')+'</small></div>'+
+        '<span class="ad-est '+(on?'ok':'no')+'">'+(c.uid===duenaUid?'Dueña · acceso siempre':c.bloqueada?'En pausa':on?(pagado?'Plan hasta ':'Prueba hasta ')+fecha(vence(c)):'Vencida el '+fecha(vence(c)))+'</span></div>'+
+        '<div class="ad-acc"><select data-k="medio" aria-label="Medio de pago"><option>Yappy</option><option>Transferencia</option><option>Efectivo</option><option>Otro</option></select>'+
+        '<input data-k="monto" placeholder="Monto" size="7" aria-label="Monto"><input data-k="ref" placeholder="Referencia" size="12" aria-label="Referencia">'+
+        '<select data-k="meses" aria-label="Meses"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select>'+
+        '<button class="rojo" data-a="pago">Registrar pago</button><button data-a="pausa">'+(c.bloqueada?'Quitar pausa':'Pausar')+'</button></div>'+
+        (pagos?'<small>'+pagos+'</small>':'')+'<small data-k="msg"></small>';
+      const v=k=>f.querySelector('[data-k='+k+']');
+      f.querySelector('[data-a=pago]').onclick=async()=>{
+        const meses=Number(v('meses').value),desde=Math.max(Date.now(),ms(c.activaHasta)||0),hasta=new Date(desde);hasta.setMonth(hasta.getMonth()+meses);
+        const pago={fecha:Date.now(),medio:v('medio').value,monto:v('monto').value.trim().slice(0,20),ref:v('ref').value.trim().slice(0,40),meses};
+        try{await F.updateDoc(F.doc(fs,'cuentas/'+c.uid),{activaHasta:F.Timestamp.fromDate(hasta),plan:'pagado',bloqueada:false,pagos:(c.pagos||[]).concat([pago]).slice(-50)});panel()}
+        catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
+      f.querySelector('[data-a=pausa]').onclick=async()=>{try{await F.updateDoc(F.doc(fs,'cuentas/'+c.uid),{bloqueada:!c.bloqueada});panel()}catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
+      l.appendChild(f);
+    });
+  }
+
+  /* ---------- quién es la dueña ---------- */
+  async function esDuena(u){
+    const r=F.doc(fs,'config/admin');
+    try{const s=await F.getDoc(r);if(s.exists()){duenaUid=s.data().uid;return duenaUid===u.uid}}catch(e){return false}
+    return await new Promise(fin=>{
+      const q=pantalla('<p>Esta suite todavía no tiene dueña. Si eres tú, toca el botón: tu cuenta queda como administradora para ver y activar a tus clientas. Solo se puede hacer una vez.</p>'+
+        '<button class="ac-btn" id="ac-si">Sí, soy la dueña</button><button class="ac-btn sec" id="ac-no">No, solo quiero usarla</button><div class="ac-msg" id="ac-m"></div>');
+      q('ac-no').onclick=()=>fin(false);
+      q('ac-si').onclick=async()=>{try{await F.setDoc(r,{uid:u.uid});duenaUid=u.uid;fin(true)}catch(e){q('ac-m').textContent=msgErr(e)}};
+    });
+  }
+
+  /* ---------- arranque ---------- */
+  let arrancado=false;
+  pantalla('<p>Cargando…</p>');
+  F.onAuthStateChanged(auth,async u=>{
+    if(arrancado){if(!u||u.uid!==uid)location.reload();return}
+    if(!u){login();return}
+    pantalla('<p>Abriendo tu cuenta…</p>');
+    try{
+      const ref=F.doc(fs,'cuentas/'+u.uid);let s=await F.getDoc(ref);
+      if(!s.exists()){await F.setDoc(ref,{email:u.email||'',nombre:(nombrePend||u.displayName||'').slice(0,80),creada:F.serverTimestamp(),plan:'prueba'});s=await F.getDoc(ref)}
+      const c=s.data(),admin=await esDuena(u);
+      if(!admin&&!activa(c)){vencida(c);return}
+      uid=u.uid;arrancado=true;
+      await migrar();
+      personalizar(u,c,admin);ocultar();listoOk();
+    }catch(e){
+      const q=pantalla('<p>No pude abrir tu cuenta.</p><div class="ac-msg">'+esc(msgErr(e))+'</div><button class="ac-btn" id="ac-re">Probar otra vez</button><button class="ac-link" id="ac-out">Salir</button>');
+      q('ac-re').onclick=()=>location.reload();q('ac-out').onclick=salir;
+    }
+  });
+})();

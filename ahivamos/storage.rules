@@ -1,0 +1,11 @@
+rules_version = '2';
+// Ahí Vamos: reglas de archivos (solo si activas Cloud Storage). Cada persona solo ve y sube lo suyo.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /u/{uid}/{archivo} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 300 * 1024 * 1024;
+    }
+  }
+}
