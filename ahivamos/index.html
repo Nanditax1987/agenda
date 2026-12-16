@@ -114,6 +114,10 @@ header{background:var(--negro);color:#fff;padding:16px max(3vw,14px) 0}
 .gl small{color:var(--muted);font-size:12px}
 .ed h3{font-size:28px;margin:0 0 4px;line-height:1.1}
 .campo{margin-top:14px}
+.g-inspo{margin-top:14px;padding:12px;border:1px dashed var(--acento2,#C5AAF7);border-radius:14px;background:var(--rojo-s)}
+.g-inspo>label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}.g-inspo>label span{font-weight:400;color:var(--muted)}
+.g-inspo input,.g-inspo textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:15px}
+.g-inspo textarea{min-height:70px;resize:vertical}
 .campo label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
 .campo label span{font-weight:400;color:var(--muted)}
 .campo textarea,.campo input,.campo select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--bg);font-size:16px;line-height:1.5}
@@ -756,6 +760,22 @@ $('m-borrar').onclick=()=>{if(!editando)return;if(!confirmar){confirmar=true;$('
 
 /* ---------- IA: contexto ---------- */
 const PERFIL='Creadora: @nanditax, runner panameña y microinfluencer de running y lifestyle. Entrena para su primer maratón (42K) con meta de 4 horas. Pilares: running (marcas con las que trabaja: adidas, Rejoy, Cubitt, goodr), lifestyle (mezclar entrenamiento con vida social), emprender y reinventarse, y lanzamiento de sus propios productos. Tono: español de Panamá, cercano, divertido y motivador, nada acartonado.';
+const GI={de:null,imgs:[],lim:null};
+const tieneInspo=p=>!!(p.inspo&&(p.inspo.url||p.inspo.nota)||(GI.de===p.id&&GI.imgs.length));
+function inspoGuion(p){if(!tieneInspo(p))return '';const i=p.inspo||{};
+  return '\n\nINSPIRACIÓN (un video o post que le gustó; no puedes abrir links):'+(i.url?'\nLink: '+i.url:'')+(i.nota?'\nQué pasa y qué le gustó: '+i.nota:'')+(GI.de===p.id&&GI.imgs.length?'\nTe adjunto '+GI.imgs.length+' imágenes: son cuadros del video o capturas, en orden.':'')+
+    '\nPrimero entiende la mecánica de la inspo (gancho en lo que se dice, se ve y se lee; estructura en 3 a 6 pasos; por qué engancha). Copia la ESTRUCTURA y el ritmo, nunca el tema, las frases, las cifras ni la persona. Después escribe el guion para esta cuenta, con su lenguaje de marca y para el objetivo del post. Si solo tienes el link sin descripción ni imágenes, dilo en la radiografía y usa una estructura probada para el objetivo.'}
+function optsGuion(){const o={modelTier:'default'};if(GI.imgs.length&&GI.lim&&GI.lim.images)o.images=GI.imgs;return o}
+async function cuadrosInspo(fs){
+  try{if(!GI.lim)GI.lim=await sample.limits()}catch(e){GI.lim={}}
+  const out=[],escala=async(src,w,h)=>{const k=Math.min(1,540/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8))};
+  for(const f of fs){if(out.length>=6)break;
+    if(/^image\//.test(f.type)){const u=URL.createObjectURL(f);const im=new Image();await new Promise((ok,mal)=>{im.onload=ok;im.onerror=mal;im.src=u});out.push(await escala(im,im.naturalWidth,im.naturalHeight));URL.revokeObjectURL(u)}
+    else if(/^video\//.test(f.type)){const u=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+      await new Promise((ok,mal)=>{v.onloadeddata=ok;v.onerror=mal});const d=v.duration||1;
+      for(const t of [.4,.18,.38,.6,.85].map((x,i)=>i?d*x:Math.min(.4,d/2))){if(out.length>=6)break;v.currentTime=t;await new Promise(ok=>{v.onseeked=ok});out.push(await escala(v,v.videoWidth,v.videoHeight))}
+      v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}}
+  return out.filter(Boolean)}
 function metodoGuion(p){
   const base='\n\nMÉTODO DE GUION (aplícalo sin nombrarlo):\n- Ancla todo al rubro real de la cuenta: ejemplos, comparaciones y vocabulario salen de ese rubro. Si el rubro no es marketing, no uses jerga de redes (algoritmo, engagement, embudo, escalar).\n- Gancho de los primeros 2 o 3 segundos pensado en tres capas: lo que se DICE, lo que se VE y lo que se LEE en pantalla. Concreto y específico; nada de "hoy te voy a hablar de".\n- Justo después del gancho, una línea honesta que empieza con "pero" y le pone un límite real a la promesa (no a quien habla). Luego, en 2 a 4 líneas, la prueba de por qué vale la pena quedarse.\n- Cada línea existe para que se escuche la siguiente. Le hablas a una sola persona, con verbos que se puedan filmar, frases cortas y cifras específicas (solo si vienen en la ficha; si no, [TU DATO]).\n- El cierre ofrece el siguiente paso natural del tema y ese paso es lo que la cuenta vende o busca: palabra clave por DM, link, WhatsApp o agendar. Nunca "sígueme para más" como único cierre.';
   if(p.formato!=='Carrusel')return base;
@@ -817,7 +837,7 @@ $('buscar').oninput=pintarGuiones;
 function promptGuion(p,json){
   const dur=p.formato==='Video largo'?'video largo de YouTube (8 a 12 minutos), desarrollo por secciones':p.formato==='Carrusel'?'carrusel de 6 a 8 láminas, el desarrollo es el texto de cada lámina':'reel vertical de 30 a 45 segundos, desarrollo por escenas cortas';
   let t=contexto(p.cliente)+'\n\nEscribe el guion para este post.\nTítulo: '+p.titulo+'\nRed: '+p.red+'\nFormato: '+dur+(p.pilar?'\nPilar: '+p.pilar:'')+'\nObjetivo del post: '+(p.objetivo?p.objetivo+' ('+OBJ_TXT[p.objetivo]+')':'no definido; elige el más lógico para el título')+'\nNotas: '+(p.notas||'(ninguna)')+
-        metodoGuion(p)+'\n\nTodo el guion debe estar al servicio del objetivo: el gancho atrae al público correcto para ese objetivo, el desarrollo entrega lo que promete el gancho y el cierre pide la acción que cumple el objetivo.\nResponde SOLO con un objeto JSON con las claves "gancho" (1 o 2 frases que atrapen en 3 segundos), "desarrollo" (pasos numerados, uno por línea), "cta" (cierre con un llamado a la acción alineado al objetivo) y "tomas" (lista corta de tomas a grabar y textos en pantalla, uno por línea). Texto plano, sin markdown.';
+        inspoGuion(p)+metodoGuion(p)+'\n\nTodo el guion debe estar al servicio del objetivo: el gancho atrae al público correcto para ese objetivo, el desarrollo entrega lo que promete el gancho y el cierre pide la acción que cumple el objetivo.\nResponde SOLO con un objeto JSON con las claves "gancho" (1 o 2 frases que atrapen en 3 segundos), "desarrollo" (pasos numerados, uno por línea), "cta" (cierre con un llamado a la acción alineado al objetivo) y "tomas" (lista corta de tomas a grabar y textos en pantalla, uno por línea)'+(tieneInspo(p)?' y "radiografia" (3 a 5 líneas: gancho de la inspo en lo que se dice, se ve y se lee; su estructura en pasos; por qué engancha; qué NO se copia)':'')+'. Texto plano, sin markdown.';
   if(!json)t=t.replace(/Responde SOLO con un objeto JSON[\s\S]*$/,'Entrégalo en texto con cuatro partes tituladas GANCHO, DESARROLLO, CIERRE y TOMAS.');
   return t}
 let editorDe=null;
@@ -829,7 +849,14 @@ function pintarEditor(){
   ed.innerHTML='<h3 class="disp">'+esc(p.titulo).toUpperCase()+'</h3>'+
     '<div class="tags" style="margin-top:6px"><span class="tag" style="background:var(--negro);color:#fff">'+esc(nombreCli(p.cliente))+'</span><span class="tag">'+esc(fechaTxt(p.fecha))+'</span><span class="tag">'+esc(p.red)+'</span><span class="tag">'+esc(p.formato)+'</span>'+(p.pilar?'<span class="tag g">'+esc(p.pilar)+'</span>':'')+'<span class="tag est" style="--c:'+col(p.estado)+'">'+esc(p.estado)+'</span></div>'+
     '<div class="campo"><label>Objetivo del post <span>· el guion se arma para lograrlo</span></label><div class="chips" id="g-obj"></div></div>'+
+    '<div class="g-inspo" id="g-inspo" hidden><label>Inspo <span>· el video que te gustó: copio cómo está armado, no el tema</span></label>'+
+      '<div class="chips" id="g-inspo-fav" style="margin-bottom:8px"></div>'+
+      '<input id="g-inspo-url" placeholder="Link del video o post (opcional)">'+
+      '<textarea id="g-inspo-nota" placeholder="¿Qué pasa en el video y qué te gustó? Si puedes, pega lo que dice."></textarea>'+
+      '<div class="acc" style="margin-top:6px"><label class="btn sec" style="display:inline-flex;align-items:center;cursor:pointer">Subir el video o capturas<input type="file" id="g-inspo-arch" accept="video/*,image/*" multiple hidden></label><span class="nota" id="g-inspo-n"></span></div>'+
+      '<p class="nota" id="g-voz" style="margin:6px 0 0"></p></div>'+
     '<div class="acc" id="ia-acc"><button class="btn neg" id="g-ia">Crear guion con IA</button><span class="nota" id="g-est"></span></div>'+
+    '<div class="ia-res" id="g-radio" hidden></div>'+
     '<div class="campo"><label for="g-gancho">Gancho <span>· los primeros 3 segundos</span></label><textarea id="g-gancho"></textarea></div>'+
     '<div class="campo"><label for="g-desarrollo">Desarrollo <span>· escenas, puntos o láminas</span></label><textarea id="g-desarrollo" class="alto"></textarea></div>'+
     '<div class="campo"><label for="g-cta">Cierre y llamado a la acción</label><textarea id="g-cta"></textarea></div>'+
@@ -845,20 +872,37 @@ function pintarEditor(){
     try{await navigator.clipboard.writeText(txt);$('g-ok').textContent='Copiado'}catch(e){$('g-ok').textContent='No se pudo copiar'}};
   if(!sample){$('ia-acc').innerHTML='<button class="btn neg" id="g-copiar-ia">Copiar pedido para la IA</button><span class="nota" id="g-est">Pégalo en tu asistente de IA y luego copia cada parte aquí abajo.</span>';
     $('g-copiar-ia').onclick=async()=>{try{await navigator.clipboard.writeText(promptGuion(p,false));$('g-est').textContent='Copiado. Pégalo en tu asistente de IA y trae cada parte aquí.'}catch(e){$('g-est').textContent='No se pudo copiar.'}};return}
+  /* inspo para armar el guion */
+  p.inspo=p.inspo||{};GI.imgs=GI.de===p.id?GI.imgs:[];GI.de=p.id;
+  const cf=fichaDeCuenta(p.cliente);$('g-inspo').hidden=false;
+  $('g-voz').textContent='Voz y lenguaje: los de la ficha de '+nombreCli(p.cliente)+(cf&&(cf.tono||cf.si)?'.':' (llena "Voz y estilo" en Cuentas para que suene más a la marca).');
+  $('g-inspo-url').value=p.inspo.url||'';$('g-inspo-nota').value=p.inspo.nota||'';
+  const btnIA=()=>{$('g-ia').textContent=(p.inspo.url||p.inspo.nota||GI.imgs.length)?'Crear guion desde la inspo':'Crear guion con IA'};
+  const nArch=()=>{$('g-inspo-n').textContent=GI.imgs.length?GI.imgs.length+(GI.imgs.length>1?' imágenes listas':' imagen lista')+' de la inspo':''};
+  const favs=(cf&&cf.inspo||[]).slice(-6);const fv=$('g-inspo-fav');fv.innerHTML='';
+  favs.forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=(i.nota||i.url||'Inspo').slice(0,38);if(p.inspo.url&&p.inspo.url===i.url)b.className='on';
+    b.onclick=()=>{p.inspo={url:i.url||'',nota:i.nota||''};$('g-inspo-url').value=p.inspo.url;$('g-inspo-nota').value=p.inspo.nota;guardar(p);btnIA();fv.querySelectorAll('button').forEach(x=>x.className=x===b?'on':'')};fv.appendChild(b)});
+  if(favs.length){const t=document.createElement('span');t.className='nota';t.textContent='De tus links guardados:';fv.prepend(t)}
+  $('g-inspo-url').oninput=()=>{p.inspo.url=$('g-inspo-url').value.trim().slice(0,500);guardar(p);btnIA()};
+  $('g-inspo-nota').oninput=()=>{p.inspo.nota=$('g-inspo-nota').value.slice(0,2000);guardar(p);btnIA()};
+  $('g-inspo-arch').onchange=async e=>{const fs=[...e.target.files];e.target.value='';$('g-inspo-n').textContent='Preparando…';
+    try{GI.imgs=await cuadrosInspo(fs)}catch(x){GI.imgs=[]}nArch();btnIA();if(!GI.imgs.length)$('g-inspo-n').textContent='No pude abrir ese archivo. Prueba con capturas.'};
+  nArch();btnIA();
+  if(p.guion&&p.guion.radiografia){$('g-radio').hidden=false;$('g-radio').innerHTML='<b>Cómo está armada la inspo</b>';const d=document.createElement('div');d.style.whiteSpace='pre-wrap';d.textContent=p.guion.radiografia;$('g-radio').appendChild(d)}
   $('g-ia').onclick=async()=>{
     const tiene=['gancho','desarrollo','cta','tomas'].some(k=>$('g-'+k).value.trim());
     const b=$('g-ia');
     if(tiene&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Reemplazar lo escrito? Toca otra vez';return}
     b.dataset.ok='';b.disabled=true;b.textContent='Escribiendo guion…';$('g-est').textContent='';
     try{
-      const r=await sample.json(promptGuion(p,true),{modelTier:'default'});
+      const r=await sample.json(promptGuion(p,true),optsGuion());
       if(!r||typeof r!=='object')throw 0;
       const txt=v=>Array.isArray(v)?v.join('\n'):String(v??'');
-      p.guion={gancho:txt(r.gancho),desarrollo:txt(r.desarrollo),cta:txt(r.cta),tomas:txt(r.tomas)};
+      p.guion={gancho:txt(r.gancho),desarrollo:txt(r.desarrollo),cta:txt(r.cta),tomas:txt(r.tomas)};if(r.radiografia)p.guion.radiografia=txt(r.radiografia).slice(0,1500);
       if(p.estado==='Idea')p.estado='Guion';
       guardar(p,true);editorDe=null;pintar();
       $('g-est').textContent='Listo. Ajústalo a tu manera, se guarda solo.';
-    }catch(e){b.disabled=false;b.textContent='Crear guion con IA';$('g-est').textContent=errIA(e)}
+    }catch(e){b.disabled=false;btnIA();$('g-est').textContent=errIA(e)}
   };
 }
 
