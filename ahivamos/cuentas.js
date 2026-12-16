@@ -70,7 +70,7 @@
   function ocultar(){if(caja)caja.hidden=true}
   const $=id=>document.getElementById(id);
 
-  let nombrePend='',duenaUid=null;
+  let nombrePend='',duenaUid=null,duenas=[];
   function login(tab){
     tab=tab||'entrar';
     const q=pantalla('<p>Tu suite de contenido: calendario, guiones, cuentas y editor de reels.</p>'+
@@ -206,11 +206,11 @@
       const on=activa(c),pagado=ms(c.activaHasta)>Date.now(),f=document.createElement('div');f.className='ad-fila';
       const pagos=(c.pagos||[]).slice(-3).reverse().map(x=>fecha(x.fecha)+': '+esc(x.medio)+(x.monto?' '+esc(x.monto):'')+(x.ref?' · ref '+esc(x.ref):'')+' (+'+x.meses+(x.meses===1?' mes)':' meses)')).join('<br>');
       f.innerHTML='<div class="ad-top"><div><b>'+esc(c.nombre||'(sin nombre)')+'</b><br><small>'+esc(c.email)+' · desde '+(ms(c.creada)?fecha(ms(c.creada)):'hoy')+'</small></div>'+
-        '<span class="ad-est '+(on?'ok':'no')+'">'+(c.uid===duenaUid?'Dueña · acceso siempre':c.bloqueada?'En pausa':on?(pagado?'Plan hasta ':'Prueba hasta ')+fecha(vence(c)):'Vencida el '+fecha(vence(c)))+'</span></div>'+
+        '<span class="ad-est '+(on?'ok':'no')+'">'+(duenas.includes(c.uid)?'Dueña · acceso siempre':c.bloqueada?'En pausa':on?(pagado?'Plan hasta ':'Prueba hasta ')+fecha(vence(c)):'Vencida el '+fecha(vence(c)))+'</span></div>'+
         '<div class="ad-acc"><select data-k="medio" aria-label="Medio de pago"><option>Yappy</option><option>Transferencia</option><option>Efectivo</option><option>Otro</option></select>'+
         '<input data-k="monto" placeholder="Monto" size="7" aria-label="Monto"><input data-k="ref" placeholder="Referencia" size="12" aria-label="Referencia">'+
         '<select data-k="meses" aria-label="Meses"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select>'+
-        '<button class="rojo" data-a="pago">Registrar pago</button><button data-a="pausa">'+(c.bloqueada?'Quitar pausa':'Pausar')+'</button></div>'+
+        '<button class="rojo" data-a="pago">Registrar pago</button><button data-a="pausa">'+(c.bloqueada?'Quitar pausa':'Pausar')+'</button>'+(c.uid!==duenaUid?'<button data-a="duena">'+(duenas.includes(c.uid)?'Quitar como dueña':'Hacer dueña')+'</button>':'')+'</div>'+
         (pagos?'<small>'+pagos+'</small>':'')+'<small data-k="msg"></small>';
       const v=k=>f.querySelector('[data-k='+k+']');
       f.querySelector('[data-a=pago]').onclick=async()=>{
@@ -219,6 +219,9 @@
         try{await F.updateDoc(F.doc(fs,'cuentas/'+c.uid),{activaHasta:F.Timestamp.fromDate(hasta),plan:'pagado',bloqueada:false,pagos:(c.pagos||[]).concat([pago]).slice(-50)});panel()}
         catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
       f.querySelector('[data-a=pausa]').onclick=async()=>{try{await F.updateDoc(F.doc(fs,'cuentas/'+c.uid),{bloqueada:!c.bloqueada});panel()}catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
+      const bd=f.querySelector('[data-a=duena]');if(bd)bd.onclick=async()=>{if(bd.dataset.s!=='1'){bd.dataset.s='1';bd.textContent='¿Segura? Toca otra vez';return}
+        const otras=duenas.filter(x=>x!==duenaUid&&x!==c.uid).concat(duenas.includes(c.uid)?[]:[c.uid]);
+        try{await F.updateDoc(F.doc(fs,'config/admin'),{uids:otras});duenas=[duenaUid].concat(otras);panel()}catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
       l.appendChild(f);
     });
   }
@@ -226,12 +229,12 @@
   /* ---------- quién es la dueña ---------- */
   async function esDuena(u){
     const r=F.doc(fs,'config/admin');
-    try{const s=await F.getDoc(r);if(s.exists()){duenaUid=s.data().uid;return duenaUid===u.uid}}catch(e){return false}
+    try{const s=await F.getDoc(r);if(s.exists()){const d=s.data();duenaUid=d.uid;duenas=[d.uid].concat(Array.isArray(d.uids)?d.uids:[]);return duenas.includes(u.uid)}}catch(e){return false}
     return await new Promise(fin=>{
       const q=pantalla('<p>Esta suite todavía no tiene dueña. Si eres tú, toca el botón: tu cuenta queda como administradora para ver y activar a tus clientas. Solo se puede hacer una vez.</p>'+
         '<button class="ac-btn" id="ac-si">Sí, soy la dueña</button><button class="ac-btn sec" id="ac-no">No, solo quiero usarla</button><div class="ac-msg" id="ac-m"></div>');
       q('ac-no').onclick=()=>fin(false);
-      q('ac-si').onclick=async()=>{try{await F.setDoc(r,{uid:u.uid});duenaUid=u.uid;fin(true)}catch(e){q('ac-m').textContent=msgErr(e)}};
+      q('ac-si').onclick=async()=>{try{await F.setDoc(r,{uid:u.uid});duenaUid=u.uid;duenas=[u.uid];fin(true)}catch(e){q('ac-m').textContent=msgErr(e)}};
     });
   }
 

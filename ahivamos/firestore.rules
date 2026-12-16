@@ -9,7 +9,8 @@ service cloud.firestore {
     function dentro() { return request.auth != null; }
     function esDuena() {
       return dentro() && exists(/databases/$(database)/documents/config/admin)
-        && get(/databases/$(database)/documents/config/admin).data.uid == request.auth.uid;
+        && (get(/databases/$(database)/documents/config/admin).data.uid == request.auth.uid
+            || request.auth.uid in get(/databases/$(database)/documents/config/admin).data.get('uids', []));
     }
     function cuenta(uid) { return get(/databases/$(database)/documents/cuentas/$(uid)).data; }
     function conAcceso(uid) {
@@ -24,6 +25,11 @@ service cloud.firestore {
       allow read: if dentro();
       allow create: if dentro() && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid;
+      // La dueña principal puede sumar o quitar otras dueñas (no puede cambiarse a sí misma).
+      allow update: if dentro() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.keys().hasOnly(['uid', 'uids'])
+        && request.resource.data.uids is list && request.resource.data.uids.size() <= 5;
     }
 
     // Ficha de cada cuenta: plan, vencimiento y pagos (estos solo los cambia la dueña).
