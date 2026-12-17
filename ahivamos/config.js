@@ -3,7 +3,14 @@
    Para activar las cuentas de usuario, pega aquí la configuración de tu proyecto de Firebase
    (Consola de Firebase → Configuración del proyecto → Tus apps → Web → firebaseConfig). */
 window.AV_CONFIG = {
-  firebase: null,
+  firebase: {
+    apiKey: "AIzaSyA5YTK9ePs660mvHmLvJ973a-8gV9xzSXk",
+    authDomain: "ahi-vamos-a6aa3.firebaseapp.com",
+    projectId: "ahi-vamos-a6aa3",
+    storageBucket: "ahi-vamos-a6aa3.firebasestorage.app",
+    messagingSenderId: "173336135635",
+    appId: "1:173336135635:web:66286212263e78a8d15126"
+  },
   /* Ejemplo:
   firebase: {
     apiKey: "…",
