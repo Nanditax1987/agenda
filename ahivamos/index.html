@@ -299,7 +299,7 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
       <p class="ayuda">Toca una cuenta para abrir su ficha: contexto, objetivo, pilares, tono, inspo y material.</p>
       <form class="fila" id="f-cli" style="margin-bottom:10px"><input id="txt-cli" placeholder="Nombre del cliente…" autocomplete="off" aria-label="Nombre del cliente"><button class="btn prim" aria-label="Crear cliente">+</button></form>
       <div class="gl" id="clista"></div>
-      <div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--line)"><button class="btn sec" id="reset" style="width:100%;color:var(--rojo)">Borrar todo y empezar de cero</button><p class="nota" id="reset-n" style="margin:6px 0 0"></p></div>
+      <div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--line)"><label class="btn sec" style="width:100%;display:flex;justify-content:center;align-items:center;cursor:pointer;margin-bottom:6px">Importar respaldo (.json)<input type="file" id="imp-file" accept=".json,application/json" hidden></label><p class="nota" id="imp-n" style="margin:0 0 10px"></p><button class="btn sec" id="reset" style="width:100%;color:var(--rojo)">Borrar todo y empezar de cero</button><p class="nota" id="reset-n" style="margin:6px 0 0"></p></div>
     </div>
     <div class="panel" id="ficha"></div>
   </div>
@@ -696,9 +696,9 @@ const numCorto=n=>{n=+n;return n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' M':n
 const RES_K=['alcance','vistas','likes','coment','guard','comp','seg'];
 function pintarMat(p){
   const m=(p&&p.material)||[],c=$('m-mat');c.innerHTML='';$('m-mat-c').hidden=!m.length;
-  m.forEach(a=>{if(!/^\/_blob\//.test(a.url||''))return;const l=document.createElement('a');l.href=a.url;l.target='_blank';l.rel='noopener';l.title=a.nombre||'';
-    if(/^video/.test(a.tipo||'')){const v=document.createElement('video');v.src=a.url;v.muted=true;v.preload='metadata';l.appendChild(v)}
-    else{const i=document.createElement('img');i.src=a.url;i.loading='lazy';i.alt=a.nombre||'';l.appendChild(i)}
+  m.forEach(a=>{const u=a.id?blob(a):(/^\/_blob\//.test(a.url||'')?a.url:'');if(!u)return;const l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';l.title=a.nombre||'';
+    if(/^video/.test(a.tipo||'')){const v=document.createElement('video');v.src=u;v.muted=true;v.preload='metadata';l.appendChild(v)}
+    else{const i=document.createElement('img');i.src=u;i.loading='lazy';i.alt=a.nombre||'';l.appendChild(i)}
     const sp=document.createElement('span');sp.textContent=a.nombre||'';l.appendChild(sp);c.appendChild(l)});
 }
 function verRes(){$('m-res-c').hidden=!(editando&&(sel.estado==='Publicado'||sel.estado==='Programado'))}
@@ -1440,6 +1440,25 @@ $('s-ia').onclick=async()=>{const cid=cliFiltro(),c=cuentaActual(),r=$('s-ia-res
 function bajar(b,n,m){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);($(m||'e-res-n')||{}).textContent='Descargado. Búscalo en tus descargas (en iPhone: app Archivos).'}
 /* ---------- empezar de cero ---------- */
 let resetPaso=0;
+$('imp-file').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const n=$('imp-n');
+  if(modo==='cargando'){n.textContent='Espera a que termine de cargar y vuelve a intentar.';return}
+  let d;try{n.textContent='Leyendo…';d=JSON.parse(await f.text())}catch(x){n.textContent='Ese archivo no es un respaldo válido.';return}
+  const P=Array.isArray(d.posts)?d.posts:[],C=Array.isArray(d.cuentas)?d.cuentas:[],A=d.archivos&&typeof d.archivos==='object'?d.archivos:{};
+  const mapa={};let k=0,fallos=0;const ids=Object.keys(A);
+  if(assets)for(const old of ids){k++;n.textContent='Subiendo archivos '+k+' de '+ids.length+'…';const a=A[old]||{};
+    try{const b=await (await fetch('data:'+(a.tipo||'application/octet-stream')+';base64,'+a.data)).blob();
+      const r=await assets.upload(new File([b],String(a.nombre||'archivo'),{type:a.tipo||b.type}));mapa[old]=r.id}catch(x){fallos++}}
+  const re=id=>mapa[id]||id;let np=0,nc=0;
+  C.forEach(c=>{if(!c||!c.id||buscarC(c.id))return;c=JSON.parse(JSON.stringify(c));
+    if(c.logo&&c.logo.id)c.logo.id=re(c.logo.id);(c.archivos||[]).forEach(a=>{a.id=re(a.id)});
+    ['archivos','inspo','pilares','nicho'].forEach(x=>{if(!Array.isArray(c[x]))c[x]=[]});clientes.push(c);guardarCli(c,true);nc++});
+  P.forEach(p=>{if(!p||!p.id||buscarP(p.id))return;p=JSON.parse(JSON.stringify(p));if(!p.guion)p.guion={};
+    p.material=(p.material||[]).map(m=>{const old=m.id||String(m.url||'').replace(/^\/_blob\//,'');return{id:re(old),nombre:m.nombre||'',tipo:m.tipo||''}});
+    posts.push(p);guardar(p,true);np++});
+  n.textContent='Listo: '+np+(np===1?' post':' posts')+' y '+nc+(nc===1?' cuenta':' cuentas')+' importados'+(ids.length?(assets?', '+(ids.length-fallos)+' archivos':', sin archivos (este navegador no puede guardarlos)'):'')+(fallos?'. '+fallos+' archivos no se pudieron subir.':'.');
+  fichaDe=null;editorDe=null;pintar();
+};
 $('reset').onclick=async()=>{
   if(modo==='cargando')return;
   if(!resetPaso){resetPaso=1;$('reset').textContent='¿Seguro? Toca otra vez';$('reset-n').textContent='Se borran todos los posts, guiones, cuentas, pilares, links y archivos. No se puede deshacer.';return}
