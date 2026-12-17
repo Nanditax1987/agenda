@@ -139,11 +139,41 @@
     })();
     return assetsP;
   }
+  /* ---------- sugerencias (servicio propio en Firebase) ---------- */
+  let sampleObj=null;
+  async function imgB64(b){
+    try{const bm=await createImageBitmap(b);const k=Math.min(1,1568/Math.max(bm.width,bm.height));
+      const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+      const u=c.toDataURL('image/jpeg',0.85);return{tipo:'image/jpeg',data:u.slice(u.indexOf(',')+1)}}catch(e){return null}
+  }
+  function sacarJSON(t){t=String(t||'').replace(/```(?:json)?/gi,'').trim();
+    try{return JSON.parse(t)}catch(e){}
+    const i=t.search(/[\[{]/),j=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));
+    if(i>=0&&j>i){try{return JSON.parse(t.slice(i,j+1))}catch(e){}}
+    throw new Error('respuesta');
+  }
+  function sugerencias(){
+    if(!C.sugerencias)return null;
+    if(sampleObj)return sampleObj;
+    const pedir=async(prompt,o)=>{o=o||{};const u=auth.currentUser;if(!u)throw new Error('sin_sesion');
+      const images=[];for(const b of (o.images||[]).slice(0,8)){const x=await imgB64(b);if(x)images.push(x)}
+      const r=await fetch(C.sugerencias,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+await u.getIdToken()},body:JSON.stringify({prompt:String(prompt),images})});
+      let j={};try{j=await r.json()}catch(e){}
+      if(!r.ok){const e=new Error(j.error||'servicio');e.code=j.error;throw e}
+      return j.text||''};
+    sampleObj=Object.freeze({
+      limits:async()=>({images:true}),
+      text:pedir,
+      json:async(prompt,o)=>sacarJSON(await pedir(prompt,o))
+    });
+    return sampleObj;
+  }
   const base=window.claude&&window.claude.use;
   window.claude={use:async n=>{await window.AV_LISTO;
     if(n==='db')return dbA;
     if(n==='user')return{id:async()=>uid};
     if(n==='assets'&&st)return assetsNube();
+    if(n==='sample'){const x=sugerencias();if(x)return x}
     return base?base(n):null}};
 
   /* ---------- subir lo que había en este aparato ---------- */
