@@ -1,0 +1,61 @@
+rules_version = '2';
+// Ahí Vamos: reglas de la base de datos (pégalas en Firebase → Firestore → Reglas).
+// Cada persona solo ve y cambia lo suyo. La dueña (config/admin) ve las cuentas y activa planes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Días de prueba gratis. Debe coincidir con diasPrueba en config.js.
+    function diasPrueba() { return 14; }
+
+    function dentro() { return request.auth != null; }
+    function esDuena() {
+      return dentro() && exists(/databases/$(database)/documents/config/admin)
+        && (get(/databases/$(database)/documents/config/admin).data.uid == request.auth.uid
+            || request.auth.uid in get(/databases/$(database)/documents/config/admin).data.get('uids', []));
+    }
+    function cuenta(uid) { return get(/databases/$(database)/documents/cuentas/$(uid)).data; }
+    function conAcceso(uid) {
+      let c = cuenta(uid);
+      return esDuena() || (c.get('bloqueada', false) != true && (
+        c.creada + duration.value(diasPrueba(), 'd') > request.time ||
+        c.get('activaHasta', timestamp.date(2000, 1, 1)) > request.time));
+    }
+
+    // Quién es la dueña: se reclama una sola vez desde la app.
+    match /config/admin {
+      allow read: if dentro();
+      allow create: if dentro() && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      // La dueña principal puede sumar o quitar otras dueñas (no puede cambiarse a sí misma).
+      allow update: if dentro() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.keys().hasOnly(['uid', 'uids'])
+        && request.resource.data.uids is list && request.resource.data.uids.size() <= 5;
+    }
+
+    // Ficha de cada cuenta: plan, vencimiento y pagos (estos solo los cambia la dueña).
+    match /cuentas/{uid} {
+      allow read: if dentro() && (request.auth.uid == uid || esDuena());
+      allow create: if dentro() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'nombre', 'creada', 'plan'])
+        && request.resource.data.creada == request.time
+        && request.resource.data.plan == 'prueba'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 80;
+      allow update: if esDuena()
+        || (dentro() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre']));
+    }
+
+    // Datos de la suite: posts, cuentas de clientes, bandeja. Leer lo suyo siempre; escribir solo con acceso vigente.
+    match /data/users/{uid}/{resto=**} {
+      allow read: if dentro() && request.auth.uid == uid;
+      allow write: if dentro() && request.auth.uid == uid && conAcceso(uid);
+    }
+
+    // Tendencias de la semana: las leen todas, las escribe la dueña.
+    match /tendencias/{d} {
+      allow read: if dentro();
+      allow write: if esDuena();
+    }
+  }
+}
