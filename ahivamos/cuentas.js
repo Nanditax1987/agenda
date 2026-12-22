@@ -282,7 +282,9 @@
   /* Dos formas de usar Ahí Vamos: 'app' (la persona hace su contenido) o 'estudio' (Pace se lo hace con la misma app).
      Manda lo que puso la dueña en Clientas; si no, lo que mandó el Hub con la compra; si nada, 'app'. */
   const MODOS={app:'Solo la app',estudio:'Con el estudio'};
-  const modoDe=(c,compra)=>(c&&MODOS[c.modalidad]&&c.modalidad)||(compra&&MODOS[compra.modalidad]&&compra.modalidad)||'app';
+  // Del Hub, 'estudio' solo vale mientras estudioHasta no haya pasado (si falta, no vale). Lo que elige la dueña en Clientas manda siempre.
+  const estudioHub=x=>!!x&&x.modalidad==='estudio'&&(ms(x.estudioHasta)||0)>Date.now();
+  const modoDe=(c,compra)=>(c&&MODOS[c.modalidad]&&c.modalidad)||(estudioHub(compra)?'estudio':'app');
   function abrirBrief(serv){
     if(BRIEF){// Enlace del Hub: …/exec?p=brief&servicio=…&correo=… (respeta los parámetros que ya traiga)
       let u=BRIEF;try{const x=new URL(BRIEF);if(!x.searchParams.has('p'))x.searchParams.set('p','brief');if(serv)x.searchParams.set('servicio',serv);
@@ -366,7 +368,7 @@
         '<input data-k="monto" placeholder="Monto" size="7" aria-label="Monto"><input data-k="ref" placeholder="Referencia" size="12" aria-label="Referencia">'+
         '<select data-k="meses" aria-label="Meses"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select>'+
         '<button data-a="entregar">Entregar</button><button class="rojo" data-a="pago">Registrar pago</button><button data-a="pausa">'+(c.bloqueada?'Quitar pausa':'Pausar')+'</button>'+(c.uid!==duenaUid?'<button data-a="duena">'+(duenas.includes(c.uid)?'Quitar como dueña':'Hacer dueña')+'</button>':'')+'</div>'+
-        (compra?'<small>Compra en Made by Pace'+(compra.compra?' n.º '+esc(compra.compra):'')+': acceso hasta el '+fecha(ms(compra.hasta))+' (se activa cuando confirma su correo).</small>':'')+
+        (compra?'<small>Compra en Made by Pace'+(compra.compra?' n.º '+esc(compra.compra):'')+': acceso hasta el '+fecha(ms(compra.hasta))+(ms(compra.estudioHasta)?' · estudio hasta el '+fecha(ms(compra.estudioHasta)):'')+' (se activa cuando confirma su correo).</small>':'')+
         '<div class="ad-acc"><label><small>Forma de uso</small> <select data-k="modo" aria-label="Forma de uso"><option value="">Según la compra ('+MODOS[modoDe(null,compras[String(c.email||'').trim().toLowerCase()])]+')</option><option value="app"'+(c.modalidad==='app'?' selected':'')+'>Solo la app</option><option value="estudio"'+(c.modalidad==='estudio'?' selected':'')+'>Con el estudio</option></select></label><small data-k="modo-ef">Ahora: '+MODOS[modoDe(c,compras[String(c.email||'').trim().toLowerCase()])]+'</small></div>'+
         '<div class="ad-acc"><input data-k="carpeta" type="url" placeholder="Carpeta de Google Drive de la clienta (https://…)" value="'+esc(c.carpeta||'')+'" style="flex:1;min-width:220px" aria-label="Carpeta de Drive"><button data-a="carpeta">Guardar carpeta</button></div>'+
         (pagos?'<small>'+pagos+'</small>':'')+'<small data-k="msg"></small>';
