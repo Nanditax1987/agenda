@@ -276,8 +276,13 @@
     ['Intervalos','Diseñamos tus piezas','Carruseles, portadas y stories con la identidad de tu marca.','Pedir diseño','diseno'],
     ['Recovery','Armamos tu estrategia','Pilares, calendario del mes y guiones listos para grabar.','Pedir estrategia','estrategia']];
   const RAYA='<svg class="es-raya" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6 L12 2 L22 8 L32 2 L42 8 L52 2 L62 8 L72 2 L82 8 L92 2 L102 8 L112 2 L118 6" fill="none" stroke="#C5AAF7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const FMT={Reel:'Reel',Carrusel:'Carrusel',Story:'Reel'};
+  const FMT={Reel:'Reel',Carrusel:'Carrusel',Story:'Reel'};  // solo estas piezas van al Calendario (el plan del mes no)
+  const urlOk=u=>/^https:\/\//.test(String(u||''));
   let yo={c:null,compra:null,admin:false};
+  /* Dos formas de usar Ahí Vamos: 'app' (la persona hace su contenido) o 'estudio' (Pace se lo hace con la misma app).
+     Manda lo que puso la dueña en Clientas; si no, lo que mandó el Hub con la compra; si nada, 'app'. */
+  const MODOS={app:'Solo la app',estudio:'Con el estudio'};
+  const modoDe=(c,compra)=>(c&&MODOS[c.modalidad]&&c.modalidad)||(compra&&MODOS[compra.modalidad]&&compra.modalidad)||'app';
   function abrirBrief(serv){
     if(BRIEF){// Enlace del Hub: …/exec?p=brief&servicio=…&correo=… (respeta los parámetros que ya traiga)
       let u=BRIEF;try{const x=new URL(BRIEF);if(!x.searchParams.has('p'))x.searchParams.set('p','brief');if(serv)x.searchParams.set('servicio',serv);
@@ -289,8 +294,8 @@
   const entregasDe=async u=>(await F.getDocs(colEnt(u))).docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(ms(b.entregado)||0)-(ms(a.entregado)||0));
   // Las entregas con fecha aparecen solas en el Calendario de la clienta (una sola vez).
   async function alCalendario(es){
-    for(const e of es){if(e.enCalendario||!/^\d{4}-\d{2}-\d{2}$/.test(e.fecha||''))continue;
-      const id='est-'+e.id,post={id,titulo:String(e.titulo||'Entrega del estudio').slice(0,120),cliente:'',red:'Instagram',formato:FMT[e.tipo]||'Carrusel',pilar:'',objetivo:'',
+    for(const e of es){if(e.enCalendario||!FMT[e.tipo]||!/^\d{4}-\d{2}-\d{2}$/.test(e.fecha||''))continue;
+      const id='est-'+e.id,post={id,titulo:String(e.titulo||'Entrega del estudio').slice(0,120),cliente:'',red:'Instagram',formato:FMT[e.tipo],pilar:'',objetivo:'',
         estado:'Grabado',fecha:e.fecha,notas:('Entrega del estudio de Made by Pace.'+(e.nota?' '+e.nota:'')+(e.link?' '+e.link:'')).slice(0,3000),orden:Date.now(),guion:{},estudio:true};
       try{await F.setDoc(F.doc(fs,'data/users/'+uid+'/'+id),enc(post));await F.updateDoc(F.doc(fs,'entregas/'+uid+'/items/'+e.id),{enCalendario:true})}catch(x){}}
   }
@@ -303,8 +308,9 @@
   }
   async function pintarEstudio(){
     const sec=$('v-estudio');if(!sec)return;const [pv,pd]=planTxt();
-    sec.innerHTML='<div class="es-intro"><div class="es-hero"><h2>TU SUITE Y TU EQUIPO,<br>EN UN SOLO LUGAR</h2><p>Planifica, escribe y edita aquí. Cuando quieras que lo hagamos contigo, pídenoslo desde esta pestaña y te lo entregamos aquí.</p><button class="es-lima" id="es-pedir">Pedirle algo al estudio</button><p id="es-msg" style="margin:10px 0 0;font-size:14px"></p></div>'+
-      '<div class="es-plan"><b class="k">Tu plan</b><div class="v">'+esc(pv)+'</div><small style="color:var(--muted)">'+esc(pd)+'</small><ul><li>Suite completa: calendario, guiones, tendencias, métricas, editor de reels y de fotos</li><li>El estudio de Made by Pace, cuando lo necesites</li></ul></div></div>'+
+    sec.innerHTML='<div class="es-intro"><div class="es-hero"><h2>TU SUITE Y TU EQUIPO,<br>EN UN SOLO LUGAR</h2><p>Planifica, escribe y edita aquí. Cuando quieras que lo hagamos contigo, pídenoslo desde esta pestaña y te lo entregamos aquí.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="es-lima" id="es-pedir">Pedirle algo al estudio</button>'+
+      (urlOk(yo.c&&yo.c.carpeta)?'<a class="es-lima" style="background:#fff;text-decoration:none;display:inline-block" href="'+esc(yo.c.carpeta)+'" target="_blank" rel="noopener">Mandar mi material</a>':'')+'</div><p id="es-msg" style="margin:10px 0 0;font-size:14px"></p></div>'+
+      '<div class="es-plan"><b class="k">Tu plan</b><div class="v">'+esc(pv)+'</div><small style="color:var(--muted)">'+esc(pd)+'</small>'+(urlOk(yo.c&&yo.c.carpeta)?'<small style="display:block;color:var(--muted);margin-top:6px">Tus fotos y videos para el estudio van en tu carpeta de Google Drive.</small>':'')+'<ul><li>Suite completa: calendario, guiones, tendencias, métricas, editor de reels y de fotos</li><li>El estudio de Made by Pace, cuando lo necesites</li></ul></div></div>'+
       '<h3 class="es-h">LO QUE HACEMOS CONTIGO</h3>'+RAYA+'<div class="es-serv">'+SERV.map((x,i)=>'<div class="es-s"><span class="tag">'+x[0]+'</span><h3>'+x[1]+'</h3><p>'+x[2]+'</p><button data-s="'+i+'">'+x[3]+'</button></div>').join('')+'</div>'+
       '<h3 class="es-h">TUS ENTREGAS</h3>'+RAYA+'<div id="es-ent"><p class="es-vacio">Cargando…</p></div>';
     $('es-pedir').onclick=()=>abrirBrief('');sec.querySelectorAll('.es-s button').forEach(b=>b.onclick=()=>abrirBrief(SERV[b.dataset.s][4]));
@@ -328,7 +334,9 @@
       box.appendChild(f)});
   }
   function activarEstudio(c,compra,admin){
-    yo={c,compra,admin};window.AV_ESTUDIO={pintar:pintarEstudio};
+    yo={c,compra,admin};
+    if(!admin&&modoDe(c,compra)!=='estudio')return;  // quien compró solo la app no ve la pestaña Estudio
+    window.AV_ESTUDIO={pintar:pintarEstudio};
     const mostrar=()=>{const t=$('tab-estudio');if(t)t.hidden=false};
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mostrar);else mostrar();
     if(!admin)entregasDe(uid).then(alCalendario).catch(()=>{});
@@ -359,6 +367,8 @@
         '<select data-k="meses" aria-label="Meses"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select>'+
         '<button data-a="entregar">Entregar</button><button class="rojo" data-a="pago">Registrar pago</button><button data-a="pausa">'+(c.bloqueada?'Quitar pausa':'Pausar')+'</button>'+(c.uid!==duenaUid?'<button data-a="duena">'+(duenas.includes(c.uid)?'Quitar como dueña':'Hacer dueña')+'</button>':'')+'</div>'+
         (compra?'<small>Compra en Made by Pace'+(compra.compra?' n.º '+esc(compra.compra):'')+': acceso hasta el '+fecha(ms(compra.hasta))+' (se activa cuando confirma su correo).</small>':'')+
+        '<div class="ad-acc"><label><small>Forma de uso</small> <select data-k="modo" aria-label="Forma de uso"><option value="">Según la compra ('+MODOS[modoDe(null,compras[String(c.email||'').trim().toLowerCase()])]+')</option><option value="app"'+(c.modalidad==='app'?' selected':'')+'>Solo la app</option><option value="estudio"'+(c.modalidad==='estudio'?' selected':'')+'>Con el estudio</option></select></label><small data-k="modo-ef">Ahora: '+MODOS[modoDe(c,compras[String(c.email||'').trim().toLowerCase()])]+'</small></div>'+
+        '<div class="ad-acc"><input data-k="carpeta" type="url" placeholder="Carpeta de Google Drive de la clienta (https://…)" value="'+esc(c.carpeta||'')+'" style="flex:1;min-width:220px" aria-label="Carpeta de Drive"><button data-a="carpeta">Guardar carpeta</button></div>'+
         (pagos?'<small>'+pagos+'</small>':'')+'<small data-k="msg"></small>';
       const v=k=>f.querySelector('[data-k='+k+']');
       f.querySelector('[data-a=pago]').onclick=async()=>{
@@ -367,10 +377,15 @@
         try{await F.updateDoc(F.doc(fs,'cuentas/'+c.uid),{activaHasta:F.Timestamp.fromDate(hasta),plan:'pagado',bloqueada:false,pagos:(c.pagos||[]).concat([pago]).slice(-50)});panel()}
         catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
       f.querySelector('[data-a=pausa]').onclick=async()=>{try{await F.updateDoc(F.doc(fs,'cuentas/'+c.uid),{bloqueada:!c.bloqueada});panel()}catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
+      v('modo').onchange=async()=>{const m=v('modo').value;try{await F.updateDoc(F.doc(fs,'cuentas/'+c.uid),{modalidad:m});c.modalidad=m;
+          v('modo-ef').textContent='Ahora: '+MODOS[modoDe(c,compras[String(c.email||'').trim().toLowerCase()])]+'. Se aplica la próxima vez que abra la página.'}catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
+      f.querySelector('[data-a=carpeta]').onclick=async()=>{const u=v('carpeta').value.trim();if(u&&!urlOk(u)){v('msg').textContent='El enlace debe empezar con https://';return}
+        try{await F.updateDoc(F.doc(fs,'cuentas/'+c.uid),{carpeta:u.slice(0,500)});c.carpeta=u;v('msg').textContent=u?'Carpeta guardada. La clienta ve el botón "Mandar mi material" en su pestaña Estudio.':'Carpeta quitada.'}
+        catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
       f.querySelector('[data-a=entregar]').onclick=()=>{let w=f.querySelector('.ad-ent');if(w){w.remove();return}
         w=document.createElement('div');w.className='ad-ent';
         w.innerHTML='<b>Entregar a '+esc(c.nombre||c.email)+'</b><input data-e="titulo" maxlength="120" placeholder="Título (ej. Reel: 3 errores al pedir café)">'+
-          '<div class="ad-acc"><select data-e="tipo" aria-label="Tipo"><option>Reel</option><option>Carrusel</option><option>Story</option><option>Estrategia</option><option>Otro</option></select>'+
+          '<div class="ad-acc"><select data-e="tipo" aria-label="Tipo"><option>Reel</option><option>Carrusel</option><option>Story</option><option>Plan del mes</option><option>Estrategia</option><option>Otro</option></select>'+
           '<label><small>Fecha en su Calendario</small> <input type="date" data-e="fecha" style="width:auto"></label></div>'+
           '<input data-e="link" type="url" placeholder="Enlace a la entrega (Drive, Canva…)"><textarea data-e="nota" maxlength="1000" rows="2" placeholder="Nota para la clienta (opcional)"></textarea>'+
           '<div class="ad-acc"><button class="rojo" data-e="ok">Entregar</button><small data-e="m"></small></div><div data-e="l"><small>Cargando sus entregas…</small></div>';
@@ -389,7 +404,7 @@
       l.appendChild(f);
     });
     sinCuenta.forEach(k=>{const x=compras[k],f=document.createElement('div');f.className='ad-fila';
-      f.innerHTML='<div class="ad-top"><div><b>'+esc(x.nombre||k)+'</b><br><small>'+esc(k)+' · compró en Made by Pace'+(x.compra?' (n.º '+esc(x.compra)+')':'')+'</small></div>'+
+      f.innerHTML='<div class="ad-top"><div><b>'+esc(x.nombre||k)+'</b><br><small>'+esc(k)+' · compró en Made by Pace'+(x.compra?' (n.º '+esc(x.compra)+')':'')+' · '+MODOS[modoDe(null,x)]+'</small></div>'+
         '<span class="ad-est '+(vigente(x)?'ok':'no')+'">'+(vigente(x)?'Pagó · aún no crea su cuenta':'Compra vencida el '+fecha(ms(x.hasta)||0))+'</span></div>'+
         '<small>Cuando cree su cuenta con este correo y lo confirme, entra sola hasta el '+fecha(ms(x.hasta)||0)+'.</small>';
       l.appendChild(f)});
@@ -418,12 +433,12 @@
       const ref=F.doc(fs,'cuentas/'+u.uid);let s=await F.getDoc(ref);
       if(!s.exists()){await F.setDoc(ref,{email:u.email||'',nombre:(nombrePend||u.displayName||'').slice(0,80),creada:F.serverTimestamp(),plan:'prueba'});s=await F.getDoc(ref)}
       const c=s.data(),admin=await esDuena(u);
-      let compra=admin?null:await leerCompra(u);if(!vigente(compra))compra=null;
+      let compra=admin?null:await leerCompra(u);const compraTodo=compra;if(!vigente(compra))compra=null;
       if(compra&&!c.bloqueada&&!u.emailVerified){await confirmar(u,c,compra);compra=null}
       if(!admin&&!activa(c,compra)){vencida(c);return}
       uid=u.uid;arrancado=true;
       await migrar();
-      personalizar(u,c,admin,compra);activarEstudio(c,compra,admin);ocultar();listoOk();
+      personalizar(u,c,admin,compra);activarEstudio(c,compra||compraTodo,admin);ocultar();listoOk();
     }catch(e){
       const q=pantalla('<p>No pude abrir tu cuenta.</p><div class="ac-msg">'+esc(msgErr(e))+'</div><button class="ac-btn" id="ac-re">Probar otra vez</button><button class="ac-link" id="ac-out">Salir</button>');
       q('ac-re').onclick=()=>location.reload();q('ac-out').onclick=salir;

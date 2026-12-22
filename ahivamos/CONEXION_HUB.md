@@ -13,6 +13,7 @@ Colección `accesos`, id del documento = correo de la clienta **en minúsculas y
 | `correo`     | string    | sí          | El mismo correo del id (minúsculas). |
 | `producto`   | string    | sí          | Siempre `"ahivamos"`. |
 | `compra`     | string    | sí          | Número de compra/lead del Hub (se ve en el panel Clientas). |
+| `modalidad`  | string    | no          | `"app"` (la persona hace su contenido) o `"estudio"` (Pace se lo hace con la app). Si falta o trae otro valor = `"app"`. |
 | `nombre`     | string    | no          | Nombre de la clienta (se ve en el panel si aún no creó su cuenta). |
 | `actualizado`| timestamp | no          | Cuándo lo escribió el Hub. |
 
@@ -66,3 +67,11 @@ Para el correo de bienvenida del Hub: "Entra a https://nanditax1987.github.io/ag
   Se abre en pestaña nueva como `<dirección /exec>?p=brief&servicio=edicion|diseno|estrategia&correo=<correo>` (agrega p=brief si falta; correo solo si hay sesión).
 - Las entregas las hace la dueña desde Clientas → Entregar (título, tipo, fecha, enlace, nota). Se guardan en `entregas/{uid}/items/{id}`.
   Si tienen fecha, aparecen solas en el Calendario de la clienta.
+
+## Dos formas de usar Ahí Vamos (campo `modalidad`)
+- `app`: la persona compró la app y hace su contenido. NO ve la pestaña Estudio (ni entregas, ni carpeta, ni servicios).
+- `estudio`: Pace le hace el contenido con la misma app. Ve la pestaña Estudio: pedir al estudio (brief), "Mandar mi material" (carpeta de Drive), entregas y plan del mes para aprobar.
+- Valor por defecto seguro: `app` (si el Hub no lo manda o manda otra cosa; también en la prueba gratis).
+- La dueña lo cambia en Clientas → "Forma de uso" (guardado en cuentas/{uid}.modalidad; vacío = según la compra). Lo de Clientas manda sobre lo del Hub.
+- Carpeta de Drive: la dueña la pega en Clientas → "Guardar carpeta" (cuentas/{uid}.carpeta, debe empezar con https://). El botón "Mandar mi material" solo sale si existe.
+- Plan del mes: Clientas → Entregar con tipo "Plan del mes" (enlace al documento). Se aprueba o se pide un cambio igual que las entregas; no se mete al Calendario.
