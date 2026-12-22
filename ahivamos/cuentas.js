@@ -65,6 +65,36 @@
 #av-admin button{padding:8px 12px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);min-height:38px}
 #av-admin button.rojo{background:var(--rojo,#d9212e);color:#fff;border-color:var(--rojo,#d9212e)}
 #av-admin small{color:var(--muted,#666)}
+#v-estudio{padding:22px max(3vw,14px) 40px;max-width:1180px;margin:0 auto}
+.es-intro{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:stretch}
+.es-hero{background:var(--negro,#0a0a0a);color:#fff;border-radius:18px;padding:22px}
+.es-hero h2{font-family:Inter,Arial,sans-serif;font-weight:900;font-style:italic;letter-spacing:-.6px;font-size:32px;margin:0 0 8px;line-height:1.05}
+.es-hero p{color:#cfcfcf;margin:0 0 14px;max-width:46ch}
+.es-lima{background:#CEFA29;color:#0a0a0a;border:0;border-radius:12px;padding:12px 16px;font-weight:800}
+.es-plan{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:18px}
+.es-plan b.k{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.es-plan .v{font-family:Inter,Arial,sans-serif;font-weight:900;font-style:italic;font-size:24px;margin:2px 0 6px}
+.es-plan ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+.es-h{font-family:Inter,Arial,sans-serif;font-weight:900;font-style:italic;letter-spacing:-.4px;font-size:22px;margin:26px 0 2px}
+.es-raya{display:block;width:120px;height:10px;margin-bottom:10px}
+.es-serv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.es-s{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.es-s .tag{align-self:flex-start;background:#C5AAF7;color:#0a0a0a;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.es-s h3{margin:2px 0 0;font-family:Inter,Arial,sans-serif;font-weight:900;font-style:italic;font-size:20px}
+.es-s p{margin:0;color:var(--muted);flex:1}
+.es-s button{margin-top:8px;border:1px solid var(--ink);background:var(--card);border-radius:12px;padding:10px;font-weight:700}
+.es-ent{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;margin-top:10px}
+.es-mini{width:56px;height:70px;border-radius:10px;background:linear-gradient(160deg,#C5AAF7,#CEFA29);display:flex;align-items:flex-end;padding:6px;font-size:11px;font-weight:800;color:#0a0a0a}
+.es-ent small,.es-vacio{color:var(--muted)}
+.es-ent a{color:inherit;font-weight:700}
+.es-est{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#CEFA29;color:#0a0a0a;justify-self:end}
+.es-est.ok{background:var(--soft);color:var(--ink)}.es-est.cam{background:#C5AAF7}
+.es-acc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.es-acc button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:600}
+.es-acc button.p{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.es-cambio{grid-column:1/-1;display:grid;gap:8px}.es-cambio textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+#av-admin .ad-ent{display:grid;gap:6px;border-top:1px dashed var(--line,#ddd);padding-top:8px}
+#av-admin .ad-ent input,#av-admin .ad-ent select,#av-admin .ad-ent textarea{padding:8px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--bg,#fff);width:100%}
+@media(max-width:820px){.es-intro,.es-serv{grid-template-columns:1fr}.es-ent{grid-template-columns:48px 1fr}.es-ent>div:last-child{grid-column:1/-1}}
 .av-usuario{color:#bdbdbd}.av-usuario button{background:none;border:0;color:#bdbdbd;text-decoration:underline;padding:0;font-size:12px}`;
   document.head.appendChild(css);
   let caja=null;
@@ -79,7 +109,7 @@
   let nombrePend='',duenaUid=null,duenas=[];
   function login(tab){
     tab=tab||'entrar';
-    const q=pantalla('<p>Tu suite de contenido: calendario, guiones, cuentas y editor de reels.</p>'+
+    const q=pantalla('<p>Tu suite de contenido y nuestro estudio, en un solo lugar: calendario, guiones, edición y un equipo que lo hace contigo.</p>'+
       '<div class="ac-tabs"><button id="t-e" class="'+(tab==='entrar'?'on':'')+'">Entrar</button><button id="t-c" class="'+(tab==='crear'?'on':'')+'">Crear cuenta</button></div>'+
       '<form id="ac-f" novalidate>'+(tab==='crear'?'<label for="ac-n">Tu nombre</label><input id="ac-n" autocomplete="name" maxlength="80">':'')+
       '<label for="ac-e">Correo</label><input id="ac-e" type="email" autocomplete="email" inputmode="email">'+
@@ -240,6 +270,68 @@
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',poner);else poner();
   }
 
+  /* ---------- pestaña Estudio: el estudio de Made by Pace dentro de Ahí Vamos ---------- */
+  const BRIEF=C.brief||'';  // enlace del brief del Pace Hub (config.js → brief)
+  const SERV=[['Sprint','Editamos tus videos','Mandas tus clips y te devolvemos el reel listo, con subtítulos y ritmo.','Pedir edición','edicion'],
+    ['Intervalos','Diseñamos tus piezas','Carruseles, portadas y stories con la identidad de tu marca.','Pedir diseño','diseno'],
+    ['Recovery','Armamos tu estrategia','Pilares, calendario del mes y guiones listos para grabar.','Pedir estrategia','estrategia']];
+  const RAYA='<svg class="es-raya" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6 L12 2 L22 8 L32 2 L42 8 L52 2 L62 8 L72 2 L82 8 L92 2 L102 8 L112 2 L118 6" fill="none" stroke="#C5AAF7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const FMT={Reel:'Reel',Carrusel:'Carrusel',Story:'Reel'};
+  let yo={c:null,compra:null,admin:false};
+  function abrirBrief(serv){
+    if(BRIEF){let u=BRIEF;try{const x=new URL(BRIEF);if(serv)x.searchParams.set('servicio',serv);x.searchParams.set('correo',(auth.currentUser&&auth.currentUser.email)||'');u=x.toString()}catch(e){}
+      window.open(u,'_blank','noopener');return}
+    const m=$('es-msg');if(m)m.textContent=P.contacto?'Escríbenos: '+P.contacto:'Muy pronto podrás pedirlo desde aquí.';
+  }
+  const colEnt=u=>F.collection(fs,'entregas/'+u+'/items');
+  const entregasDe=async u=>(await F.getDocs(colEnt(u))).docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(ms(b.entregado)||0)-(ms(a.entregado)||0));
+  // Las entregas con fecha aparecen solas en el Calendario de la clienta (una sola vez).
+  async function alCalendario(es){
+    for(const e of es){if(e.enCalendario||!/^\d{4}-\d{2}-\d{2}$/.test(e.fecha||''))continue;
+      const id='est-'+e.id,post={id,titulo:String(e.titulo||'Entrega del estudio').slice(0,120),cliente:'',red:'Instagram',formato:FMT[e.tipo]||'Carrusel',pilar:'',objetivo:'',
+        estado:'Grabado',fecha:e.fecha,notas:('Entrega del estudio de Made by Pace.'+(e.nota?' '+e.nota:'')+(e.link?' '+e.link:'')).slice(0,3000),orden:Date.now(),guion:{},estudio:true};
+      try{await F.setDoc(F.doc(fs,'data/users/'+uid+'/'+id),enc(post));await F.updateDoc(F.doc(fs,'entregas/'+uid+'/items/'+e.id),{enCalendario:true})}catch(x){}}
+  }
+  function planTxt(){
+    const {c,compra,admin}=yo;
+    if(admin)return ['Dueña','Acceso siempre. Las entregas a tus clientas se hacen desde Clientas → Entregar.'];
+    if(compra)return ['Ahí Vamos','Activo hasta el '+fecha(ms(compra.hasta))];
+    if(ms(c&&c.activaHasta)>Date.now())return ['Ahí Vamos','Activo hasta el '+fecha(ms(c.activaHasta))];
+    return ['Prueba gratis','Hasta el '+fecha(vence(c))];
+  }
+  async function pintarEstudio(){
+    const sec=$('v-estudio');if(!sec)return;const [pv,pd]=planTxt();
+    sec.innerHTML='<div class="es-intro"><div class="es-hero"><h2>TU SUITE Y TU EQUIPO,<br>EN UN SOLO LUGAR</h2><p>Planifica, escribe y edita aquí. Cuando quieras que lo hagamos contigo, pídenoslo desde esta pestaña y te lo entregamos aquí.</p><button class="es-lima" id="es-pedir">Pedirle algo al estudio</button><p id="es-msg" style="margin:10px 0 0;font-size:14px"></p></div>'+
+      '<div class="es-plan"><b class="k">Tu plan</b><div class="v">'+esc(pv)+'</div><small style="color:var(--muted)">'+esc(pd)+'</small><ul><li>Suite completa: calendario, guiones, tendencias, métricas, editor de reels y de fotos</li><li>El estudio de Made by Pace, cuando lo necesites</li></ul></div></div>'+
+      '<h3 class="es-h">LO QUE HACEMOS CONTIGO</h3>'+RAYA+'<div class="es-serv">'+SERV.map((x,i)=>'<div class="es-s"><span class="tag">'+x[0]+'</span><h3>'+x[1]+'</h3><p>'+x[2]+'</p><button data-s="'+i+'">'+x[3]+'</button></div>').join('')+'</div>'+
+      '<h3 class="es-h">TUS ENTREGAS</h3>'+RAYA+'<div id="es-ent"><p class="es-vacio">Cargando…</p></div>';
+    $('es-pedir').onclick=()=>abrirBrief('');sec.querySelectorAll('.es-s button').forEach(b=>b.onclick=()=>abrirBrief(SERV[b.dataset.s][4]));
+    let es=[];try{es=await entregasDe(uid)}catch(e){$('es-ent').innerHTML='<p class="es-vacio">No se pudieron leer tus entregas. '+esc(msgErr(e))+'</p>';return}
+    alCalendario(es);
+    const box=$('es-ent');if(!box)return;
+    if(!es.length){box.innerHTML='<p class="es-vacio">Todavía no tienes entregas. Cuando el estudio te entregue algo, aparece aquí para que lo revises y apruebes.</p>';return}
+    box.innerHTML='';
+    es.forEach(e=>{const f=document.createElement('div');f.className='es-ent';
+      const est=e.estado==='aprobado'?'<span class="es-est ok">Aprobado</span>':e.estado==='cambio'?'<span class="es-est cam">Pediste un cambio</span>':'<span class="es-est">Para revisar</span>';
+      f.innerHTML='<div class="es-mini">'+esc(e.tipo||'')+'</div><div><b>'+esc(e.titulo||'Entrega')+'</b><br><small>Entregado el '+(ms(e.entregado)?fecha(ms(e.entregado)):'hoy')+(e.fecha&&/^\d{4}-\d{2}-\d{2}$/.test(e.fecha)?' · en tu Calendario el '+fecha(new Date(e.fecha+'T12:00:00').getTime()):'')+'</small>'+
+        (e.nota?'<br><small>'+esc(e.nota)+'</small>':'')+(e.link&&/^https?:\/\//.test(e.link)?'<br><a href="'+esc(e.link)+'" target="_blank" rel="noopener">Ver la entrega</a>':'')+
+        (e.estado==='cambio'&&e.comentario?'<br><small>Tu pedido: '+esc(e.comentario)+'</small>':'')+'</div>'+
+        '<div style="display:grid;gap:8px;justify-items:end">'+est+(e.estado==='aprobado'?'':'<div class="es-acc"><button data-a="c">Pedir un cambio</button><button class="p" data-a="ok">Aprobar</button></div>')+'</div>';
+      const guardar=async(d,m)=>{try{await F.updateDoc(F.doc(fs,'entregas/'+uid+'/items/'+e.id),Object.assign(d,{respondida:F.serverTimestamp()}));pintarEstudio()}catch(x){if(m)m.textContent='No se guardó: '+msgErr(x)}};
+      const ok=f.querySelector('[data-a=ok]');if(ok)ok.onclick=()=>guardar({estado:'aprobado'});
+      const cb=f.querySelector('[data-a=c]');if(cb)cb.onclick=()=>{if(f.querySelector('.es-cambio'))return;const w=document.createElement('div');w.className='es-cambio';
+        w.innerHTML='<textarea maxlength="1000" placeholder="¿Qué te gustaría cambiar?" aria-label="Qué cambiar">'+esc(e.comentario||'')+'</textarea><div class="es-acc"><button class="p">Enviar al estudio</button></div><small></small>';
+        f.appendChild(w);const t=w.querySelector('textarea');t.focus();
+        w.querySelector('button').onclick=()=>{const v=t.value.trim();if(!v){w.querySelector('small').textContent='Escribe qué te gustaría cambiar.';return}guardar({estado:'cambio',comentario:v.slice(0,1000)},w.querySelector('small'))}};
+      box.appendChild(f)});
+  }
+  function activarEstudio(c,compra,admin){
+    yo={c,compra,admin};window.AV_ESTUDIO={pintar:pintarEstudio};
+    const mostrar=()=>{const t=$('tab-estudio');if(t)t.hidden=false};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mostrar);else mostrar();
+    if(!admin)entregasDe(uid).then(alCalendario).catch(()=>{});
+  }
+
   /* ---------- panel de clientas (solo la dueña) ---------- */
   async function panel(){
     let w=$('av-admin');if(!w){w=document.createElement('div');w.id='av-admin';document.body.appendChild(w);w.onclick=e=>{if(e.target===w)w.hidden=true}}
@@ -263,7 +355,7 @@
         '<div class="ad-acc"><select data-k="medio" aria-label="Medio de pago"><option>Yappy</option><option>Transferencia</option><option>Efectivo</option><option>Otro</option></select>'+
         '<input data-k="monto" placeholder="Monto" size="7" aria-label="Monto"><input data-k="ref" placeholder="Referencia" size="12" aria-label="Referencia">'+
         '<select data-k="meses" aria-label="Meses"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select>'+
-        '<button class="rojo" data-a="pago">Registrar pago</button><button data-a="pausa">'+(c.bloqueada?'Quitar pausa':'Pausar')+'</button>'+(c.uid!==duenaUid?'<button data-a="duena">'+(duenas.includes(c.uid)?'Quitar como dueña':'Hacer dueña')+'</button>':'')+'</div>'+
+        '<button data-a="entregar">Entregar</button><button class="rojo" data-a="pago">Registrar pago</button><button data-a="pausa">'+(c.bloqueada?'Quitar pausa':'Pausar')+'</button>'+(c.uid!==duenaUid?'<button data-a="duena">'+(duenas.includes(c.uid)?'Quitar como dueña':'Hacer dueña')+'</button>':'')+'</div>'+
         (compra?'<small>Compra en Made by Pace'+(compra.compra?' n.º '+esc(compra.compra):'')+': acceso hasta el '+fecha(ms(compra.hasta))+' (se activa cuando confirma su correo).</small>':'')+
         (pagos?'<small>'+pagos+'</small>':'')+'<small data-k="msg"></small>';
       const v=k=>f.querySelector('[data-k='+k+']');
@@ -273,6 +365,22 @@
         try{await F.updateDoc(F.doc(fs,'cuentas/'+c.uid),{activaHasta:F.Timestamp.fromDate(hasta),plan:'pagado',bloqueada:false,pagos:(c.pagos||[]).concat([pago]).slice(-50)});panel()}
         catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
       f.querySelector('[data-a=pausa]').onclick=async()=>{try{await F.updateDoc(F.doc(fs,'cuentas/'+c.uid),{bloqueada:!c.bloqueada});panel()}catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
+      f.querySelector('[data-a=entregar]').onclick=()=>{let w=f.querySelector('.ad-ent');if(w){w.remove();return}
+        w=document.createElement('div');w.className='ad-ent';
+        w.innerHTML='<b>Entregar a '+esc(c.nombre||c.email)+'</b><input data-e="titulo" maxlength="120" placeholder="Título (ej. Reel: 3 errores al pedir café)">'+
+          '<div class="ad-acc"><select data-e="tipo" aria-label="Tipo"><option>Reel</option><option>Carrusel</option><option>Story</option><option>Estrategia</option><option>Otro</option></select>'+
+          '<label><small>Fecha en su Calendario</small> <input type="date" data-e="fecha" style="width:auto"></label></div>'+
+          '<input data-e="link" type="url" placeholder="Enlace a la entrega (Drive, Canva…)"><textarea data-e="nota" maxlength="1000" rows="2" placeholder="Nota para la clienta (opcional)"></textarea>'+
+          '<div class="ad-acc"><button class="rojo" data-e="ok">Entregar</button><small data-e="m"></small></div><div data-e="l"><small>Cargando sus entregas…</small></div>';
+        f.appendChild(w);const g=k=>w.querySelector('[data-e='+k+']');
+        const verLista=async()=>{try{const es=await entregasDe(c.uid);g('l').innerHTML=es.length?es.slice(0,8).map(e=>'<small>'+esc(e.titulo)+' · '+(e.estado==='aprobado'?'Aprobado':e.estado==='cambio'?'Pidió un cambio: '+esc(e.comentario||''):'Para revisar')+'</small>').join('<br>'):'<small>Sin entregas todavía.</small>'}catch(x){g('l').innerHTML='<small>'+esc(msgErr(x))+'</small>'}};
+        verLista();
+        g('ok').onclick=async()=>{const t=g('titulo').value.trim();if(!t){g('m').textContent='Ponle un título.';return}
+          const id='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+          try{await F.setDoc(F.doc(fs,'entregas/'+c.uid+'/items/'+id),{titulo:t.slice(0,120),tipo:g('tipo').value,fecha:g('fecha').value||'',link:g('link').value.trim().slice(0,500),nota:g('nota').value.trim().slice(0,1000),estado:'revisar',entregado:F.serverTimestamp()});
+            g('m').textContent='Entregado. Lo ve en su pestaña Estudio.';['titulo','link','nota','fecha'].forEach(k=>g(k).value='');verLista()}
+          catch(x){g('m').textContent='No se guardó: '+msgErr(x)}};
+      };
       const bd=f.querySelector('[data-a=duena]');if(bd)bd.onclick=async()=>{if(bd.dataset.s!=='1'){bd.dataset.s='1';bd.textContent='¿Segura? Toca otra vez';return}
         const otras=duenas.filter(x=>x!==duenaUid&&x!==c.uid).concat(duenas.includes(c.uid)?[]:[c.uid]);
         try{await F.updateDoc(F.doc(fs,'config/admin'),{uids:otras});duenas=[duenaUid].concat(otras);panel()}catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
@@ -313,7 +421,7 @@
       if(!admin&&!activa(c,compra)){vencida(c);return}
       uid=u.uid;arrancado=true;
       await migrar();
-      personalizar(u,c,admin,compra);ocultar();listoOk();
+      personalizar(u,c,admin,compra);activarEstudio(c,compra,admin);ocultar();listoOk();
     }catch(e){
       const q=pantalla('<p>No pude abrir tu cuenta.</p><div class="ac-msg">'+esc(msgErr(e))+'</div><button class="ac-btn" id="ac-re">Probar otra vez</button><button class="ac-link" id="ac-out">Salir</button>');
       q('ac-re').onclick=()=>location.reload();q('ac-out').onclick=salir;

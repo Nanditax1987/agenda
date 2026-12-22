@@ -63,6 +63,17 @@ service cloud.firestore {
       allow write: if esDuena();
     }
 
+    // Entregas del estudio: la dueña (el estudio) las crea; la clienta las ve, aprueba o pide un cambio.
+    match /entregas/{uid}/items/{id} {
+      allow read: if dentro() && (request.auth.uid == uid || esDuena());
+      allow create, delete: if esDuena();
+      allow update: if esDuena() || (dentro() && request.auth.uid == uid && conAcceso(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'comentario', 'respondida', 'enCalendario'])
+        && request.resource.data.estado in ['revisar', 'aprobado', 'cambio']
+        && request.resource.data.get('comentario', '') is string
+        && request.resource.data.get('comentario', '').size() <= 1000);
+    }
+
     // Datos de la suite: posts, cuentas de clientes, bandeja. Leer lo suyo siempre; escribir solo con acceso vigente.
     match /data/users/{uid}/{resto=**} {
       allow read: if dentro() && request.auth.uid == uid;

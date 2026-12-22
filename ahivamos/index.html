@@ -249,6 +249,7 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
   </div>
   <div class="filtro" id="filtro"></div>
   <nav class="tabs">
+    <a href="#estudio" id="tab-estudio" hidden>Estudio</a>
     <a href="#calendario" id="tab-calendario">Calendario</a>
     <a href="#guiones" id="tab-guiones">Guiones</a>
     <a href="#tendencias" id="tab-tendencias">Tendencias</a>
@@ -256,6 +257,8 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
     <a href="#edicion" id="tab-edicion">Edición</a>
   </nav>
 </header>
+
+<section class="vista" id="v-estudio" hidden></section>
 
 <section class="vista" id="v-calendario">
   <div class="barra-sem">
@@ -1473,13 +1476,13 @@ $('reset').onclick=async()=>{
 };
 
 /* ---------- vistas ---------- */
-const VISTAS=['calendario','guiones','tendencias','clientes','edicion'];
-function vista(){const h=location.hash.slice(1);return VISTAS.includes(h)?h:'calendario'}
+const VISTAS=['estudio','calendario','guiones','tendencias','clientes','edicion'];
+function vista(){const h=location.hash.slice(1);return VISTAS.includes(h)&&(h!=='estudio'||window.AV_ESTUDIO)?h:'calendario'}
 function pintar(){
   const v=vista();
   pintarFiltro();
   VISTAS.forEach(n=>{$('v-'+n).hidden=v!==n;$('tab-'+n).className=v===n?'on':''});
-  if(v==='calendario')pintarCal();else if(v==='guiones')pintarGuiones();else if(v==='edicion')pintarEdicion();else if(v==='tendencias')pintarTendencias();else pintarClientes();
+  if(v==='estudio')window.AV_ESTUDIO.pintar();else if(v==='calendario')pintarCal();else if(v==='guiones')pintarGuiones();else if(v==='edicion')pintarEdicion();else if(v==='tendencias')pintarTendencias();else pintarClientes();
 }
 window.addEventListener('hashchange',()=>{editorDe=null;fichaDe=null;pintar()});
 pintar();

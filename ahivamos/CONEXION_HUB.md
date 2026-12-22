@@ -59,3 +59,10 @@ Para leer el `hasta` actual antes de sumar: `GET` a la misma URL (404 = no exist
 - El enlace de acceso no cambia: https://nanditax1987.github.io/agenda/ahivamos/ → "Crear cuenta" con el correo de la compra.
 
 Para el correo de bienvenida del Hub: "Entra a https://nanditax1987.github.io/agenda/ahivamos/, toca Crear cuenta con este mismo correo y confirma el enlace que te llega."
+
+## Pestaña Estudio (estudio + suite en un solo producto)
+- La clienta ve su plan, pide trabajo al estudio (abre el brief del Hub) y revisa sus entregas: Aprobar o Pedir un cambio.
+- Enlace del brief: `brief: "https://…"` en config.js (si está vacío, el botón dice "Muy pronto podrás pedirlo desde aquí").
+  Se abre con `?servicio=edicion|diseno|estrategia&correo=<correo>` por si el Hub quiere rellenar el formulario.
+- Las entregas las hace la dueña desde Clientas → Entregar (título, tipo, fecha, enlace, nota). Se guardan en `entregas/{uid}/items/{id}`.
+  Si tienen fecha, aparecen solas en el Calendario de la clienta.
