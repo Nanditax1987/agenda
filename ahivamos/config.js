@@ -21,6 +21,9 @@ window.AV_CONFIG = {
   },
   */
 
+  // Dirección del servicio de sugerencias (carpeta servidor/ del repo). Vacío = sin sugerencias.
+  sugerencias: "",
+
   // Días de prueba gratis para cada cuenta nueva. Debe coincidir con DIAS_PRUEBA en firestore.rules.
   diasPrueba: 14,
 

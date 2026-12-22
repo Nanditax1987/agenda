@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ahí Vamos · Suite de contenido</title>
+<title>Ahí Vamos · Made by Pace</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-180.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ahí Vamos">
 <meta name="theme-color" content="#0a0a0a">
-<meta name="claude:search" content="Suite para planificar contenido de redes sociales: un calendario semanal de lunes a domingo con tarjetas por post, un banco de ideas que se arrastran al calendario un editor de guiones con ayuda de IA y fichas de clientes con su tono, logo, links de inspiración y material de marca. Tiene tendencias de Instagram de la semana, análisis del nicho y de estadísticas. Incluye un editor de reels en el navegador que pasa clips a vertical, quita silencios, pone subtítulos y música. Se llama Ahí Vamos. Cada tarjeta lleva red social, formato, pilar y estado con color. Estilo negro, blanco y rojo, como un tablero de planificación tipo Trello o Notion.">
+<meta name="claude:search" content="Suite para planificar contenido de redes sociales: un calendario semanal de lunes a domingo con tarjetas por post, un banco de ideas que se arrastran al calendario un editor de guiones con sugerencias y fichas de clientes con su tono, logo, links de inspiración y material de marca. Tiene tendencias de Instagram de la semana, análisis del nicho y de estadísticas. Incluye un editor de reels en el navegador que pasa clips a vertical, quita silencios, pone subtítulos y música. Se llama Ahí Vamos. Cada tarjeta lleva red social, formato, pilar y estado con color. Estilo negro, blanco y rojo, como un tablero de planificación tipo Trello o Notion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&display=swap">
 <style>
@@ -114,6 +114,8 @@ header{background:var(--negro);color:#fff;padding:16px max(3vw,14px) 0}
 .gl small{color:var(--muted);font-size:12px}
 .ed h3{font-size:28px;margin:0 0 4px;line-height:1.1}
 .campo{margin-top:14px}
+.mbp{display:block;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--acento,#CEFA29);margin-bottom:4px}
+.mbp-pie{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 28px}.mbp-pie b{color:var(--ink)}
 .g-inspo{margin-top:14px;padding:12px;border:1px dashed var(--acento2,#C5AAF7);border-radius:14px;background:var(--rojo-s)}
 .g-inspo>label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}.g-inspo>label span{font-weight:400;color:var(--muted)}
 .g-inspo input,.g-inspo textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:15px}
@@ -242,11 +244,12 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
 <body>
 <header>
   <div class="top">
-    <div class="marca"><i></i><div><h1 class="disp" id="nombre-suite">AHÍ VAMOS</h1><span>Suite de contenido · @nanditax</span></div></div>
+    <div class="marca"><i></i><div><b class="mbp">Made by Pace</b><h1 class="disp" id="nombre-suite">AHÍ VAMOS</h1><span>Suite de contenido · @nanditax</span></div></div>
     <span class="estado-sync"><span id="sync">Cargando…</span></span>
   </div>
   <div class="filtro" id="filtro"></div>
   <nav class="tabs">
+    <a href="#estudio" id="tab-estudio" hidden>Estudio</a>
     <a href="#calendario" id="tab-calendario">Calendario</a>
     <a href="#guiones" id="tab-guiones">Guiones</a>
     <a href="#tendencias" id="tab-tendencias">Tendencias</a>
@@ -254,6 +257,8 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
     <a href="#edicion" id="tab-edicion">Edición</a>
   </nav>
 </header>
+
+<section class="vista" id="v-estudio" hidden></section>
 
 <section class="vista" id="v-calendario">
   <div class="barra-sem">
@@ -380,12 +385,12 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
     </div>
     <div class="panel">
       <h3 class="disp" id="n-tit">NICHO</h3>
-      <p class="ayuda">Anota las cuentas referentes del nicho y qué les está funcionando. La IA encuentra patrones y huecos para diferenciarte; si no anotas ninguna, analiza el rubro en general.</p>
+      <p class="ayuda">Anota las cuentas referentes del nicho y qué les está funcionando. Analizar nicho encuentra patrones y huecos para diferenciarte; si no anotas ninguna, analiza el rubro en general.</p>
       <form id="n-f"><div class="campo" style="margin-top:6px"><input id="n-cuenta" placeholder="@cuenta o link del perfil" aria-label="Cuenta referente"></div>
         <div class="campo" style="margin-top:8px"><textarea id="n-nota" placeholder="¿Qué publica y qué le funciona? Ej: reels de 15 s con texto grande, mucho humor de runner, sus carruseles de rutas tienen miles de guardados" aria-label="Qué publica"></textarea></div>
         <button class="btn sec" style="margin-top:8px">Agregar referente</button></form>
       <div id="n-lista"></div>
-      <div class="acc" id="n-ia-acc"><button class="btn neg" id="n-ia">Analizar nicho con IA</button></div>
+      <div class="acc" id="n-ia-acc"><button class="btn neg" id="n-ia">Analizar nicho</button></div>
       <div id="n-res"></div>
     </div>
     <div class="panel">
@@ -394,7 +399,7 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
       <label class="btn prim" style="display:inline-flex;align-items:center;cursor:pointer">Subir archivo CSV<input type="file" id="s-file" accept=".csv,text/csv" hidden></label>
       <p class="nota" id="s-n"></p>
       <div id="s-res"></div>
-      <div class="acc" id="s-ia-acc" hidden><button class="btn neg" id="s-ia">Analizar con IA</button></div>
+      <div class="acc" id="s-ia-acc" hidden><button class="btn neg" id="s-ia">Analizar</button></div>
       <div id="s-ia-res"></div>
     </div>
   </div>
@@ -440,7 +445,7 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
   </div>
 </div></div>
 
-<script>window.AV_TEND={"semana": "2026-12-14", "actualizado": "14 dic 2026", "nota": "Tendencias globales de Reels (fuentes en inglés, actualizadas entre el 9 y el 13 de dic). Adáptalas al español y a tu cuenta.", "fuentes": ["https://later.com/blog/instagram-reels-trends/", "https://newengen.com/insights/instagram-trends/", "https://creatordb.app/free-tools/trending-instagram-audio/"], "items": [{"nombre": "Mi 'Wrapped' según la IA", "que": "Le pides a un chat de IA un resumen estilo Spotify Wrapped de tu año (de qué hablaste, en qué te obsesionaste) y compartes lo que te dice.", "audio": "God's Plan x Love Me (arti.djs)", "tipo": "Reel", "ideal": "Humor de cierre de año, emprendedoras"}, {"nombre": "Guía de regalos para un tipo de persona", "que": "Una guía de regalos muy específica, para una sola persona o interés. Ej: 'Regalos para tu amiga que corre a las 5 AM'.", "audio": "Original", "tipo": "Carrusel", "ideal": "Mostrar tus marcas o productos propios"}, {"nombre": "¿Qué idiomas hablas?", "que": "Respondes la pregunta con tus manías y rasgos de personalidad en vez de idiomas, cada uno en un clip corto. Ej: 'hablo fluido el idioma del ritmo 5:30'.", "audio": "Let Me Think About It (Fedde Le Grand e Ida Corr)", "tipo": "Reel", "ideal": "Personalidad, comunidad runner"}, {"nombre": "El sol es el mismo", "que": "Fotos de antes junto a fotos de ahora para mostrar cómo una pasión de siempre se volvió tu trabajo o tu meta.", "audio": "Time (Pink Floyd)", "tipo": "Reel", "ideal": "Historia de reinventarse, de cero al 42K"}, {"nombre": "La versión de una chica del GTA6", "que": "Texto en pantalla sobre algo que te emociona y clips rápidos de productos, rituales o experiencias.", "audio": "Original", "tipo": "Reel", "ideal": "Rutina pre-carrera, kit, lifestyle"}, {"nombre": "Siento que no hice mucho este año", "que": "Abres con esa frase y luego un montaje con un clip por mes del año.", "audio": "Coming Up Roses (Harry Styles)", "tipo": "Reel", "ideal": "Cierre de año: entrenos, carreras, emprendimiento"}, {"nombre": "2026 Wrapped", "que": "Carrusel estilo Spotify Wrapped con tus números del año: kilómetros, carreras, posts, logros.", "audio": "Sin audio (carrusel)", "tipo": "Carrusel", "ideal": "Resumen del año de una cuenta o marca"}, {"nombre": "Un estudio que me acabo de inventar", "que": "Una estadística inventada y divertida que halaga a tu audiencia, sobre un clip de lo que haces.", "audio": "Libre", "tipo": "Reel", "ideal": "Humor de nicho, comunidad"}, {"nombre": "Por favor dejen de pedirle a Santa", "que": "Clip corto de ti trabajando o entrenando con un texto 'humilde-presumido' sobre lo que haces.", "audio": "Underneath the Tree (Kelly Clarkson)", "tipo": "Reel", "ideal": "Detrás de cámaras, día a día"}, {"nombre": "¿A dónde se fue tu dinero?", "que": "Una tarjeta 'paga' cada producto en fila al ritmo de un sonido de caja registradora navideño.", "audio": "Sonido de pago festivo", "tipo": "Reel", "ideal": "Mostrar tu kit o productos"}, {"nombre": "Lista de Navidad", "que": "Abres con 'no sé qué regalarte' y muestras tus productos favoritos como una lista de deseos sutil.", "audio": "Original", "tipo": "Reel", "ideal": "Wishlist, colaboraciones con marcas"}, {"nombre": "Momento en cámara lenta", "que": "Tú en cámara lenta mientras la vida sigue alrededor, con una canción lenta de fondo.", "audio": "I'm With You (Avril Lavigne)", "tipo": "Reel", "ideal": "Estética, running al amanecer"}], "audios": ["All I Want for Christmas Is You (Mariah Carey): listas de deseos del gym y transformaciones", "Drop It Like It's Hot x Stayin' Alive (Altégo Mix): mensajes de confianza con zoom", "Who You Share It With (Layup): montajes de gratitud de fin de año", "Them Changes (Thundercat): transiciones y detrás de cámaras", "Vogue (Madonna): outfits y poses al ritmo"]};</script>
+<script>window.AV_TEND={"semana": "2026-12-21", "actualizado": "21 dic 2026", "nota": "Tendencias globales de Reels (fuentes en inglés, actualizadas entre el 18 y el 20 de dic). Adáptalas al español y a tu cuenta.", "fuentes": ["https://later.com/blog/instagram-reels-trends/", "https://newengen.com/insights/instagram-trends/", "https://tengi.app/resources/trending-instagram-audio"], "items": [{"nombre": "Lo que quiero en Navidad es...", "que": "Haces lip-sync a la canción navideña y cortas a un chiste: lo que de verdad quieres este año. Ej: 'una medalla de maratón... y que el despertador de las 5 AM no suene'.", "audio": "Audio original (All I Want for Christmas)", "tipo": "Reel", "ideal": "Humor runner, cierre de año"}, {"nombre": "Resumen del año tipo álbum", "que": "Un recap 2026 estilo scrapbook: las páginas se voltean y muestran clips de distintos meses.", "audio": "Superfriend (SOFY)", "tipo": "Reel", "ideal": "Tu año: entrenos, carreras, emprendimiento"}, {"nombre": "Si no fallas...", "que": "Montaje del camino a una meta mostrando la parte desordenada detrás del logro: madrugadas, días malos, lo que no se ve.", "audio": "Audio original", "tipo": "Reel", "ideal": "Camino al 42K, reinventarse"}, {"nombre": "Lo que dejo en 2026", "que": "Lista de hábitos con los que ya terminaste, en carrusel o reel.", "audio": "Mrs Magic (Strings Version), Strawberry Guy", "tipo": "Carrusel", "ideal": "Reflexión de fin de año, comunidad"}, {"nombre": "Vision board vs. realidad", "que": "Pones lado a lado las metas de tu vision board y lo que pasó de verdad.", "audio": "Audio original (o carrusel sin audio)", "tipo": "Carrusel", "ideal": "Metas de running y de negocio"}, {"nombre": "Foto dentro de foto", "que": "Fotos del año metidas una dentro de otra en un zoom infinito.", "audio": "vintage vuitton (earfzilla)", "tipo": "Reel", "ideal": "Recap visual del año"}, {"nombre": "Por favor dejen de pedirle a Santa", "que": "Clip corto de ti trabajando o entrenando con un texto humilde-presumido sobre lo que haces.", "audio": "Underneath the Tree (Kelly Clarkson)", "tipo": "Reel", "ideal": "Detrás de cámaras, día a día"}, {"nombre": "Un estudio que me acabo de inventar", "que": "Una estadística inventada y divertida que halaga a tu audiencia, sobre un clip de lo que haces.", "audio": "Libre", "tipo": "Reel", "ideal": "Humor de nicho, club de las 5 AM"}, {"nombre": "2026 Wrapped", "que": "Carrusel estilo Spotify Wrapped con tus números del año: kilómetros, carreras, posts, logros.", "audio": "Sin audio (carrusel)", "tipo": "Carrusel", "ideal": "Resumen del año de una cuenta o marca"}, {"nombre": "Momento en cámara lenta", "que": "Lip-sync sincero o tú en cámara lenta mientras la vida sigue alrededor.", "audio": "I'm With You (Avril Lavigne)", "tipo": "Reel", "ideal": "Estética, running al amanecer"}, {"nombre": "Mi tipo de árbol de Navidad", "que": "Un árbol gráfico decorado con recortes de tus productos o cosas favoritas.", "audio": "Sin audio (imagen)", "tipo": "Carrusel", "ideal": "Tu kit de running, marcas que usas"}], "audios": ["Superfriend (SOFY): recaps del año tipo álbum", "Underneath the Tree (Kelly Clarkson): revelaciones navideñas", "All I Want for Christmas Is You (Mariah Carey): transiciones y listas de deseos", "SHINE YOUR LIGHT (JVKE, Forrest Frank): montajes de tu historia u origen", "I Wanna Be Yours (Arctic Monkeys): sonido que está despegando"]};</script>
 <script src="config.js"></script>
 <script src="firebase.js"></script>
 <script>
@@ -620,10 +625,10 @@ function pintarCal(){
 $('armar').onclick=async()=>{
   const plan=$('plan');plan.hidden=false;
   const cid=cliFiltro(),b0=$('armar').dataset.av;
-  if(filtro==='todos'){plan.innerHTML='<h3 class="disp">ARMAR SEMANA</h3><p class="ayuda" style="font-size:15px">Primero elige una cuenta arriba (Mi marca o un cliente), y vuelve a tocar "Armar semana con IA".</p>';return}
+  if(filtro==='todos'){plan.innerHTML='<h3 class="disp">ARMAR SEMANA</h3><p class="ayuda" style="font-size:15px">Primero elige una cuenta arriba (Mi marca o un cliente), y vuelve a tocar "Sugerir mi semana".</p>';return}
   const pil=pilaresDe(cid).filter(x=>x.frec>0);
   if(!pil.length){plan.innerHTML='<h3 class="disp">ARMAR SEMANA</h3><p class="ayuda" style="font-size:15px">'+esc(nombreCli(cid))+' aún no tiene pilares con posts por semana. Agrégalos en su ficha, en la pestaña Cuentas.</p>';return}
-  const fc=fichaDeCuenta(cid);if(!(fc&&(fc.quien||fc.objetivo))&&cid!==''&&b0!=='1'){$('armar').dataset.av='1';plan.innerHTML='<h3 class="disp">ARMAR SEMANA</h3><p class="ayuda" style="font-size:15px">'+esc(nombreCli(cid))+' aún no tiene contexto ni objetivo en su ficha (pestaña Cuentas). Con eso la propuesta sale mucho mejor. Toca otra vez "Armar semana con IA" para seguir igual.</p>';return}
+  const fc=fichaDeCuenta(cid);if(!(fc&&(fc.quien||fc.objetivo))&&cid!==''&&b0!=='1'){$('armar').dataset.av='1';plan.innerHTML='<h3 class="disp">ARMAR SEMANA</h3><p class="ayuda" style="font-size:15px">'+esc(nombreCli(cid))+' aún no tiene contexto ni objetivo en su ficha (pestaña Cuentas). Con eso la propuesta sale mucho mejor. Toca otra vez "Sugerir mi semana" para seguir igual.</p>';return}
   $('armar').dataset.av='';
   const b=$('armar');b.disabled=true;b.textContent='Armando semana…';
   plan.innerHTML='<h3 class="disp">ARMANDO LA SEMANA DE '+esc(nombreCli(cid).toUpperCase())+'…</h3><p class="ayuda">Estoy repartiendo tus pilares en los días y eligiendo el formato de cada post.</p>';
@@ -758,7 +763,7 @@ $('m-guion').onclick=()=>{const p=guardarModal();if(p){selGuion=p.id;location.ha
 $('m-borrar').onclick=()=>{if(!editando)return;if(!confirmar){confirmar=true;$('m-borrar').textContent='¿Seguro? Toca otra vez';return}
   const id=editando;cerrar();borrar(id)};
 
-/* ---------- IA: contexto ---------- */
+/* ---------- contexto ---------- */
 const PERFIL='Creadora: @nanditax, runner panameña y microinfluencer de running y lifestyle. Entrena para su primer maratón (42K) con meta de 4 horas. Pilares: running (marcas con las que trabaja: adidas, Rejoy, Cubitt, goodr), lifestyle (mezclar entrenamiento con vida social), emprender y reinventarse, y lanzamiento de sus propios productos. Tono: español de Panamá, cercano, divertido y motivador, nada acartonado.';
 const GI={de:null,imgs:[],lim:null};
 const tieneInspo=p=>!!(p.inspo&&(p.inspo.url||p.inspo.nota)||(GI.de===p.id&&GI.imgs.length));
@@ -792,9 +797,9 @@ function contexto(cid){
     f('Quién es y a qué se dedica',c.quien)+f('OBJETIVO DE LA CUENTA (todo el contenido debe empujar hacia esto)',c.objetivo)+f('Rubro',c.rubro)+f('Público',c.publico)+f('Tono de voz',c.tono)+f('Palabras y frases que sí usa',c.si)+f('Palabras o temas a evitar',c.no)+f('Colores y estilo visual',c.colores)+f('Datos clave, productos y notas',c.notas)+
     (docs?'\nMaterial que tiene en su ficha: '+docs:'')+inspoTxt(c)+'\nRespeta su tono por encima de todo. Escribe en español. '+REGLAS;
 }
-const errIA=e=>e&&e.code==='rate_limited'?'Muchas peticiones seguidas. Espera un momento.':e&&e.code==='not_granted'?'Necesitas permitir que la página use la IA.':'No funcionó. Intenta de nuevo.';
+const errIA=e=>e&&e.code==='rate_limited'?'Muchas peticiones seguidas. Espera un momento.':e&&e.code==='not_granted'?'Necesitas permitir que la página haga sugerencias.':'No funcionó. Intenta de nuevo.';
 
-/* ---------- ideas con IA ---------- */
+/* ---------- ideas sugeridas ---------- */
 function pintarPilarIA(){$('pilar-ia').innerHTML='';const ls=pilaresDe(cliFiltro()).map(x=>x.nombre);if(ls.length&&!ls.includes(pilarIA))pilarIA=ls[0];if(!ls.length)pilarIA='';ls.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;if(n===pilarIA)b.className='on';b.onclick=()=>{pilarIA=n;pintarPilarIA()};$('pilar-ia').appendChild(b)})}
 $('btn-ideas').onclick=async()=>{
   const b=$('btn-ideas'),r=$('res-ideas');b.disabled=true;b.textContent='Pensando ideas…';r.innerHTML='';
@@ -843,7 +848,7 @@ function promptGuion(p,json){
 let editorDe=null;
 function pintarEditor(){
   const ed=$('editor');let p=buscarP(selGuion);if(p&&!delFiltro(p))p=null;
-  if(!p){editorDe=null;ed.innerHTML='<h3 class="disp">GUIONES</h3><p class="ayuda" style="font-size:15px">Elige un post de la lista. Puedes escribir el guion tú misma o pedirle a la IA un primer borrador con gancho, desarrollo y cierre, y luego ajustarlo a tu manera. Si el post es de un cliente, la IA usa el tono de su ficha.</p>';return}
+  if(!p){editorDe=null;ed.innerHTML='<h3 class="disp">GUIONES</h3><p class="ayuda" style="font-size:15px">Elige un post de la lista. Puedes escribir el guion tú misma o tocar "Crear guion" para tener un primer borrador con gancho, desarrollo y cierre, y luego ajustarlo a tu manera. Si el post es de un cliente, se usa el tono de su ficha.</p>';return}
   if(editorDe===p.id)return;
   editorDe=p.id;const g=p.guion||{};
   ed.innerHTML='<h3 class="disp">'+esc(p.titulo).toUpperCase()+'</h3>'+
@@ -855,7 +860,7 @@ function pintarEditor(){
       '<textarea id="g-inspo-nota" placeholder="¿Qué pasa en el video y qué te gustó? Si puedes, pega lo que dice."></textarea>'+
       '<div class="acc" style="margin-top:6px"><label class="btn sec" style="display:inline-flex;align-items:center;cursor:pointer">Subir el video o capturas<input type="file" id="g-inspo-arch" accept="video/*,image/*" multiple hidden></label><span class="nota" id="g-inspo-n"></span></div>'+
       '<p class="nota" id="g-voz" style="margin:6px 0 0"></p></div>'+
-    '<div class="acc" id="ia-acc"><button class="btn neg" id="g-ia">Crear guion con IA</button><span class="nota" id="g-est"></span></div>'+
+    '<div class="acc" id="ia-acc"><button class="btn neg" id="g-ia">Crear guion</button><span class="nota" id="g-est"></span></div>'+
     '<div class="ia-res" id="g-radio" hidden></div>'+
     '<div class="campo"><label for="g-gancho">Gancho <span>· los primeros 3 segundos</span></label><textarea id="g-gancho"></textarea></div>'+
     '<div class="campo"><label for="g-desarrollo">Desarrollo <span>· escenas, puntos o láminas</span></label><textarea id="g-desarrollo" class="alto"></textarea></div>'+
@@ -870,14 +875,14 @@ function pintarEditor(){
   $('g-post').onclick=()=>abrir(p.id);
   $('g-copiar').onclick=async()=>{const g=p.guion||{};const txt=p.titulo+'\n\nGANCHO\n'+(g.gancho||'')+'\n\nDESARROLLO\n'+(g.desarrollo||'')+'\n\nCIERRE\n'+(g.cta||'')+'\n\nTOMAS\n'+(g.tomas||'');
     try{await navigator.clipboard.writeText(txt);$('g-ok').textContent='Copiado'}catch(e){$('g-ok').textContent='No se pudo copiar'}};
-  if(!sample){$('ia-acc').innerHTML='<button class="btn neg" id="g-copiar-ia">Copiar pedido para la IA</button><span class="nota" id="g-est">Pégalo en tu asistente de IA y luego copia cada parte aquí abajo.</span>';
-    $('g-copiar-ia').onclick=async()=>{try{await navigator.clipboard.writeText(promptGuion(p,false));$('g-est').textContent='Copiado. Pégalo en tu asistente de IA y trae cada parte aquí.'}catch(e){$('g-est').textContent='No se pudo copiar.'}};return}
+  if(!sample){$('ia-acc').innerHTML='<button class="btn neg" id="g-copiar-ia">Copiar pedido</button><span class="nota" id="g-est">Pégalo en tu asistente y luego copia cada parte aquí abajo.</span>';
+    $('g-copiar-ia').onclick=async()=>{try{await navigator.clipboard.writeText(promptGuion(p,false));$('g-est').textContent='Copiado. Pégalo en tu asistente y trae cada parte aquí.'}catch(e){$('g-est').textContent='No se pudo copiar.'}};return}
   /* inspo para armar el guion */
   p.inspo=p.inspo||{};GI.imgs=GI.de===p.id?GI.imgs:[];GI.de=p.id;
   const cf=fichaDeCuenta(p.cliente);$('g-inspo').hidden=false;
   $('g-voz').textContent='Voz y lenguaje: los de la ficha de '+nombreCli(p.cliente)+(cf&&(cf.tono||cf.si)?'.':' (llena "Voz y estilo" en Cuentas para que suene más a la marca).');
   $('g-inspo-url').value=p.inspo.url||'';$('g-inspo-nota').value=p.inspo.nota||'';
-  const btnIA=()=>{$('g-ia').textContent=(p.inspo.url||p.inspo.nota||GI.imgs.length)?'Crear guion desde la inspo':'Crear guion con IA'};
+  const btnIA=()=>{$('g-ia').textContent=(p.inspo.url||p.inspo.nota||GI.imgs.length)?'Crear guion desde la inspo':'Crear guion'};
   const nArch=()=>{$('g-inspo-n').textContent=GI.imgs.length?GI.imgs.length+(GI.imgs.length>1?' imágenes listas':' imagen lista')+' de la inspo':''};
   const favs=(cf&&cf.inspo||[]).slice(-6);const fv=$('g-inspo-fav');fv.innerHTML='';
   favs.forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=(i.nota||i.url||'Inspo').slice(0,38);if(p.inspo.url&&p.inspo.url===i.url)b.className='on';
@@ -935,7 +940,7 @@ function pintarFicha(){
   const f=$('ficha');
   if(selCli===MI&&!buscarC(MI)&&modo!=='cargando')clientes.push({id:MI,nombre:'Mi marca',quien:'',objetivo:'',rubro:'',publico:'',tono:'',si:'',no:'',colores:'',notas:'',logo:null,archivos:[],inspo:[],pilares:DEF_MI.map(x=>Object.assign({},x))});
   const c=buscarC(selCli),esMi=selCli===MI;
-  if(!c){fichaDe=null;f.innerHTML='<h3 class="disp">FICHA DEL CLIENTE</h3><p class="ayuda" style="font-size:15px">Crea o elige un cliente. En su ficha guardas su tono, su logo y todo su material: fotos, gráficos, manual de marca, menú y documentos. La IA usa esta ficha cuando le pides ideas o guiones para ese cliente.</p>';return}
+  if(!c){fichaDe=null;f.innerHTML='<h3 class="disp">FICHA DEL CLIENTE</h3><p class="ayuda" style="font-size:15px">Crea o elige un cliente. En su ficha guardas su tono, su logo y todo su material: fotos, gráficos, manual de marca, menú y documentos. Esta ficha se usa cuando le pides ideas o guiones para ese cliente.</p>';return}
   if(fichaDe===c.id)return;
   fichaDe=c.id;borrarCli=false;
   f.innerHTML='<div class="ficha-cab"><span class="logo xl" id="c-logo"></span><div style="flex:1"><h3 class="disp" id="c-nom"></h3>'+
@@ -943,16 +948,16 @@ function pintarFicha(){
     (assets?'<label class="btn sec" style="display:inline-flex;align-items:center;cursor:pointer">Cambiar logo<input type="file" id="c-logo-f" accept="image/*" hidden></label>':'')+'</div></div></div>'+
     (esMi?'<input id="c-nombre" hidden>':'<div class="campo"><label for="c-nombre">Nombre</label><input id="c-nombre"></div>')+
     '<div class="subnav" id="c-subnav">'+SUBS.map(([k,l])=>'<button type="button" data-s="'+k+'">'+l+'</button>').join('')+'</div>'+
-    '<div class="sub" data-s="ctx"><h4 class="sec">CONTEXTO Y OBJETIVO</h4><p class="ayuda">Lo más importante de la ficha. La IA lo lee cada vez que arma la semana, sugiere ideas o escribe un guion para '+(esMi?'tu marca':'esta cuenta')+'.</p>'+
+    '<div class="sub" data-s="ctx"><h4 class="sec">CONTEXTO Y OBJETIVO</h4><p class="ayuda">Lo más importante de la ficha. Se usa cada vez que arma la semana, sugiere ideas o escribe un guion para '+(esMi?'tu marca':'esta cuenta')+'.</p>'+
     CTX.map(([k,l,ph])=>'<div class="campo"><label for="c-'+k+'">'+l+'</label><textarea id="c-'+k+'" placeholder="'+esc(esMi&&k==='quien'?'Ej: runner panameña entrenando para mi primer 42K, creo contenido de running y lifestyle, emprendo…':esMi?'Ej: crecer la comunidad, cerrar más colaboraciones con marcas, lanzar mis productos…':ph)+'"></textarea></div>').join('')+
     '</div><div class="sub" data-s="voz"><h4 class="sec">VOZ Y ESTILO</h4><div class="dos">'+
     CAMPOS.map(([k,l,ph,t])=>'<div class="campo"'+(t===2?' style="grid-column:1/-1"':'')+'><label for="c-'+k+'">'+l+'</label>'+(t?'<textarea id="c-'+k+'" placeholder="'+esc(ph)+'"'+(t===2?' class="alto"':'')+'></textarea>':'<input id="c-'+k+'" placeholder="'+esc(ph)+'">')+'</div>').join('')+
     '</div><span class="nota" id="c-ok"></span>'+
     '</div><div class="sub" data-s="pil"><h4 class="sec">PILARES DE CONTENIDO</h4>'+
-    '<p class="ayuda">Los temas fijos de esta cuenta y cuántos posts por semana quieres de cada uno. Con esto la IA arma la semana en el Calendario y sugiere el formato de cada post.</p>'+
-    '<div id="c-pil"></div><div class="acc" style="margin-top:8px"><button class="btn neg" id="c-pil-ia" hidden>Sugerir pilares con IA</button><button class="btn sec" id="c-pil-add">+ Agregar pilar</button></div><p class="nota" id="c-pil-n"></p>'+
+    '<p class="ayuda">Los temas fijos de esta cuenta y cuántos posts por semana quieres de cada uno. Con esto se arma la semana en el Calendario y sugiere el formato de cada post.</p>'+
+    '<div id="c-pil"></div><div class="acc" style="margin-top:8px"><button class="btn neg" id="c-pil-ia" hidden>Sugerir pilares</button><button class="btn sec" id="c-pil-add">+ Agregar pilar</button></div><p class="nota" id="c-pil-n"></p>'+
     '</div><div class="sub" data-s="ins"><h4 class="sec">LINKS DE INSPIRACIÓN</h4>'+
-    '<p class="ayuda">Pega reels, posts, perfiles o videos que te gusten como referencia'+(esMi?'':' para este cliente')+'. Escribe en una línea qué te gusta de cada uno: la IA no abre los links, así que esa nota es lo que usa para inspirarse.</p>'+
+    '<p class="ayuda">Pega reels, posts, perfiles o videos que te gusten como referencia'+(esMi?'':' para este cliente')+'. Escribe en una línea qué te gusta de cada uno: los links no se abren, así que esa nota es lo que se usa para inspirarse.</p>'+
     '<form id="c-inspo-f"><div class="campo" style="margin-top:6px"><input id="c-inspo-url" placeholder="https://www.instagram.com/reel/…" inputmode="url" aria-label="Link de inspiración"></div>'+
     '<div class="fila" style="margin-top:8px"><input id="c-inspo-nota" placeholder="¿Qué te gusta? Ej: el gancho con texto grande, transiciones al ritmo" aria-label="Qué te gusta de la referencia"><button class="btn prim">Agregar</button></div></form>'+
     '<div id="c-inspo"></div>'+
@@ -987,7 +992,7 @@ function pintarFicha(){
       const L=(Array.isArray(x&&x.pilares)?x.pilares:[]).filter(q=>q&&q.nombre).slice(0,5).map(q=>({id:uid(),nombre:String(q.nombre).slice(0,60),desc:String(q.desc||'').slice(0,300),frec:Math.min(3,Math.max(1,Math.round(Number(q.frec)||1)))}));
       if(!L.length)throw {};c.pilares=L;guardarCli(c,true);pintarPil(c);n.textContent=x.porque?String(x.porque).slice(0,300):'Listo. Ajústalos como quieras.'}
     catch(e){n.textContent=errIA(e)}
-    b.disabled=false;b.textContent='Sugerir pilares con IA'};
+    b.disabled=false;b.textContent='Sugerir pilares'};
   if(!esMi)$('c-borrar').onclick=async()=>{
     if(!borrarCli){borrarCli=true;$('c-borrar').textContent='¿Borrar cliente y su material? Toca otra vez';return}
     const ids=(c.archivos||[]).map(a=>a.id).concat(c.logo?[c.logo.id]:[]);
@@ -1314,18 +1319,18 @@ function pintarEdicion(){if(!E.init){E.init=1;if(subsAuto())E.subs='auto'}const 
 let TEND=window.AV_TEND||{items:[],audios:[]};
 (async()=>{try{const db=await claude.use('db');if(!db)return;const s=await db.doc('tendencias/actual').get();if(s.exists){const d=s.data();if(d&&Array.isArray(d.items)&&String(d.semana||'')>=String(TEND.semana||'')){TEND=d;if(vista()==='tendencias')pintar()}}}catch(e){}})();
 const fmt=n=>n==null||isNaN(n)?'–':n>=1e6?(n/1e6).toFixed(1)+' M':n>=1e4?Math.round(n/1e3)+' mil':Math.round(n).toLocaleString('es');
-function copiarPedido(btn,txt,nota){navigator.clipboard.writeText(txt).then(()=>{nota.textContent='Copiado. Pégalo en tu asistente de IA.'},()=>{nota.textContent='No se pudo copiar.'})}
+function copiarPedido(btn,txt,nota){navigator.clipboard.writeText(txt).then(()=>{nota.textContent='Copiado. Pégalo en tu asistente.'},()=>{nota.textContent='No se pudo copiar.'})}
 function agregarIdea(cid,it,btn){const p={id:uid(),titulo:String(it.titulo||'').slice(0,120),cliente:cid,red:REDES.includes(it.red)?it.red:'Instagram',formato:FORMATOS.includes(it.formato)?it.formato:'Reel',pilar:String(it.pilar||'').slice(0,60),objetivo:OBJETIVOS.includes(it.objetivo)?it.objetivo:'',estado:'Idea',fecha:'',notas:String(it.notas||'').slice(0,600),orden:Date.now(),guion:{}};
   posts.push(p);guardar(p,true);btn.textContent='En el banco ✓';btn.disabled=true}
 function pintarTendencias(){
   const cid=cliFiltro(),nom=nombreCli(cid);
   $('t-act').textContent=TEND.actualizado?'Actualizado: '+TEND.actualizado:'';
-  $('t-nota').textContent=(TEND.nota||'')+' Toca "Adaptar" y la IA la convierte en una idea para '+nom+'.';
+  $('t-nota').textContent=(TEND.nota||'')+' Toca "Adaptar" y se convierte en una idea para '+nom+'.';
   const cards=$('t-cards');cards.innerHTML='';
   (TEND.items||[]).forEach(t=>{
     const d=document.createElement('div');d.className='t-card';
     d.innerHTML='<b>'+esc(t.nombre)+'</b><p>'+esc(t.que)+'</p><div class="tags"><span class="tag">'+esc(t.tipo||'Reel')+'</span>'+(t.audio?'<span class="tag g">♪ '+esc(t.audio)+'</span>':'')+'</div>'+(t.ideal?'<span class="nota">Ideal para: '+esc(t.ideal)+'</span>':'');
-    const b=document.createElement('button');b.className='btn sec';b.style.cssText='min-height:38px;padding:6px 10px;align-self:flex-start';b.textContent=sample?'Adaptar a '+nom:'Copiar pedido para la IA';
+    const b=document.createElement('button');b.className='btn sec';b.style.cssText='min-height:38px;padding:6px 10px;align-self:flex-start';b.textContent=sample?'Adaptar a '+nom:'Copiar pedido';
     const res=document.createElement('div');
     b.onclick=async()=>{
       const pr=contexto(cid)+'\n\nTendencia de Instagram de esta semana: "'+t.nombre+'": '+t.que+(t.audio?' Audio: '+t.audio+'.':'')+'\nAdáptala a esta cuenta para que se sienta auténtica y no forzada, al servicio de su objetivo. ';
@@ -1471,13 +1476,13 @@ $('reset').onclick=async()=>{
 };
 
 /* ---------- vistas ---------- */
-const VISTAS=['calendario','guiones','tendencias','clientes','edicion'];
-function vista(){const h=location.hash.slice(1);return VISTAS.includes(h)?h:'calendario'}
+const VISTAS=['estudio','calendario','guiones','tendencias','clientes','edicion'];
+function vista(){const h=location.hash.slice(1);return VISTAS.includes(h)&&(h!=='estudio'||window.AV_ESTUDIO)?h:'calendario'}
 function pintar(){
   const v=vista();
   pintarFiltro();
   VISTAS.forEach(n=>{$('v-'+n).hidden=v!==n;$('tab-'+n).className=v===n?'on':''});
-  if(v==='calendario')pintarCal();else if(v==='guiones')pintarGuiones();else if(v==='edicion')pintarEdicion();else if(v==='tendencias')pintarTendencias();else pintarClientes();
+  if(v==='estudio')window.AV_ESTUDIO.pintar();else if(v==='calendario')pintarCal();else if(v==='guiones')pintarGuiones();else if(v==='edicion')pintarEdicion();else if(v==='tendencias')pintarTendencias();else pintarClientes();
 }
 window.addEventListener('hashchange',()=>{editorDe=null;fichaDe=null;pintar()});
 pintar();
@@ -1538,5 +1543,6 @@ async function importarBandeja(db){
 }
 </script>
 
+<footer class="mbp-pie">Ahí Vamos · <b>Made by Pace</b></footer>
 </body>
 </html>
