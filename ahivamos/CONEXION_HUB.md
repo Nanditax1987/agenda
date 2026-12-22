@@ -63,6 +63,6 @@ Para el correo de bienvenida del Hub: "Entra a https://nanditax1987.github.io/ag
 ## Pestaña Estudio (estudio + suite en un solo producto)
 - La clienta ve su plan, pide trabajo al estudio (abre el brief del Hub) y revisa sus entregas: Aprobar o Pedir un cambio.
 - Enlace del brief: `brief: "https://…"` en config.js (si está vacío, el botón dice "Muy pronto podrás pedirlo desde aquí").
-  Se abre con `?servicio=edicion|diseno|estrategia&correo=<correo>` por si el Hub quiere rellenar el formulario.
+  Se abre en pestaña nueva como `<dirección /exec>?p=brief&servicio=edicion|diseno|estrategia&correo=<correo>` (agrega p=brief si falta; correo solo si hay sesión).
 - Las entregas las hace la dueña desde Clientas → Entregar (título, tipo, fecha, enlace, nota). Se guardan en `entregas/{uid}/items/{id}`.
   Si tienen fecha, aparecen solas en el Calendario de la clienta.

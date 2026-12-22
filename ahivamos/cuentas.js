@@ -279,7 +279,9 @@
   const FMT={Reel:'Reel',Carrusel:'Carrusel',Story:'Reel'};
   let yo={c:null,compra:null,admin:false};
   function abrirBrief(serv){
-    if(BRIEF){let u=BRIEF;try{const x=new URL(BRIEF);if(serv)x.searchParams.set('servicio',serv);x.searchParams.set('correo',(auth.currentUser&&auth.currentUser.email)||'');u=x.toString()}catch(e){}
+    if(BRIEF){// Enlace del Hub: …/exec?p=brief&servicio=…&correo=… (respeta los parámetros que ya traiga)
+      let u=BRIEF;try{const x=new URL(BRIEF);if(!x.searchParams.has('p'))x.searchParams.set('p','brief');if(serv)x.searchParams.set('servicio',serv);
+        const em=auth.currentUser&&auth.currentUser.email;if(em)x.searchParams.set('correo',em);u=x.toString()}catch(e){}
       window.open(u,'_blank','noopener');return}
     const m=$('es-msg');if(m)m.textContent=P.contacto?'Escríbenos: '+P.contacto:'Muy pronto podrás pedirlo desde aquí.';
   }
