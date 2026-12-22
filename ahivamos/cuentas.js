@@ -32,6 +32,8 @@
 #acceso[hidden]{display:none}
 #acceso .ac-caja{width:min(420px,100%);background:#151515;border:1px solid #2b2b2b;border-radius:18px;padding:26px 22px}
 #acceso h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:40px;margin:0 0 2px;letter-spacing:.3px}
+#acceso .ac-mbp{display:block;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#CEFA29;margin-bottom:6px}
+#acceso .ac-pie{margin:18px 0 0;font-size:12px;color:#8a8a8a;text-align:center}
 #acceso .ac-raya{display:block;width:34px;height:5px;background:var(--rojo,#d9212e);border-radius:3px;margin-bottom:12px}
 #acceso p{color:#bdbdbd;margin:6px 0 16px}
 #acceso label{display:block;font-size:13px;color:#bdbdbd;margin:12px 0 4px}
@@ -64,7 +66,7 @@
   let caja=null;
   function pantalla(html){
     if(!caja){caja=document.createElement('div');caja.id='acceso';(document.body||document.documentElement).appendChild(caja)}
-    caja.hidden=false;caja.innerHTML='<div class="ac-caja"><h1>AHÍ VAMOS</h1><span class="ac-raya"></span>'+html+'</div>';
+    caja.hidden=false;caja.innerHTML='<div class="ac-caja"><span class="ac-mbp">Made by Pace</span><h1>AHÍ VAMOS</h1><span class="ac-raya"></span>'+html+'<p class="ac-pie">Ahí Vamos · Made by Pace</p></div>';
     return id=>caja.querySelector('#'+id);
   }
   function ocultar(){if(caja)caja.hidden=true}
