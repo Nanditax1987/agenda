@@ -1,6 +1,7 @@
 rules_version = '2';
 // Ahí Vamos: reglas de la base de datos (pégalas en Firebase → Firestore → Reglas).
 // Cada persona solo ve y cambia lo suyo. La dueña (config/admin) ve las cuentas y activa planes.
+// Las compras aprobadas en el Pace Hub dan acceso por correo (colección accesos).
 service cloud.firestore {
   match /databases/{database}/documents {
     // Días de prueba gratis. Debe coincidir con diasPrueba en config.js.
@@ -13,11 +14,20 @@ service cloud.firestore {
             || request.auth.uid in get(/databases/$(database)/documents/config/admin).data.get('uids', []));
     }
     function cuenta(uid) { return get(/databases/$(database)/documents/cuentas/$(uid)).data; }
+    // Compra aprobada en el Pace Hub: accesos/{correo en minúsculas} con fecha "hasta".
+    // Cuenta solo si la persona confirmó ese correo (así nadie usa la compra de otra).
+    function correo() { return request.auth.token.email.lower(); }
+    function compraVigente() {
+      let p = /databases/$(database)/documents/accesos/$(correo());
+      return request.auth.token.get('email_verified', false) == true
+        && exists(p) && get(p).data.hasta > request.time;
+    }
     function conAcceso(uid) {
       let c = cuenta(uid);
       return esDuena() || (c.get('bloqueada', false) != true && (
         c.creada + duration.value(diasPrueba(), 'd') > request.time ||
-        c.get('activaHasta', timestamp.date(2000, 1, 1)) > request.time));
+        c.get('activaHasta', timestamp.date(2000, 1, 1)) > request.time ||
+        compraVigente()));
     }
 
     // Quién es la dueña: se reclama una sola vez desde la app.
@@ -44,6 +54,13 @@ service cloud.firestore {
       allow update: if esDuena()
         || (dentro() && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre']));
+    }
+
+    // Accesos que escribe el Pace Hub al aprobar un pago (el Hub entra con su cuenta de Google, no pasa por estas reglas).
+    // Cada persona puede leer el suyo; la dueña los ve todos y puede corregirlos a mano.
+    match /accesos/{c} {
+      allow read: if esDuena() || (dentro() && request.auth.token.email != null && correo() == c);
+      allow write: if esDuena();
     }
 
     // Datos de la suite: posts, cuentas de clientes, bandeja. Leer lo suyo siempre; escribir solo con acceso vigente.

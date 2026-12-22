@@ -18,8 +18,12 @@
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ms=t=>t&&t.toMillis?t.toMillis():(t instanceof Date?t.getTime():(typeof t==='number'?t:null));
   const fecha=m=>new Date(m).toLocaleDateString('es-PA',{day:'numeric',month:'short',year:'numeric'});
-  function vence(c){if(!c)return 0;const cr=ms(c.creada)||Date.now();return Math.max(ms(c.activaHasta)||0,cr+DIAS*864e5)}
-  const activa=c=>!!c&&!c.bloqueada&&vence(c)>Date.now();
+  /* compra: acceso que escribe el Pace Hub en accesos/{correo}; solo vale con el correo confirmado */
+  function vence(c,compra){if(!c)return 0;const cr=ms(c.creada)||Date.now();return Math.max(ms(c.activaHasta)||0,cr+DIAS*864e5,compra?ms(compra.hasta)||0:0)}
+  const activa=(c,compra)=>!!c&&!c.bloqueada&&vence(c,compra)>Date.now();
+  const correoDe=u=>String(u&&u.email||'').trim().toLowerCase();
+  async function leerCompra(u){if(!correoDe(u))return null;try{const s=await F.getDoc(F.doc(fs,'accesos/'+correoDe(u)));return s.exists()?s.data():null}catch(e){return null}}
+  const vigente=x=>!!x&&(ms(x.hasta)||0)>Date.now();
   const ERR={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'No hay una cuenta con ese correo.',
     'auth/email-already-in-use':'Ya hay una cuenta con ese correo. Entra con tu contraseña.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.',
     'auth/invalid-email':'Revisa el correo, parece que tiene un error.','auth/missing-password':'Escribe tu contraseña.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos y prueba otra vez.',
@@ -81,7 +85,7 @@
       '<label for="ac-e">Correo</label><input id="ac-e" type="email" autocomplete="email" inputmode="email">'+
       '<label for="ac-p">Contraseña</label><input id="ac-p" type="password" autocomplete="'+(tab==='crear'?'new-password':'current-password')+'" minlength="6">'+
       '<button class="ac-btn" id="ac-ok" type="submit">'+(tab==='crear'?'Crear mi cuenta':'Entrar')+'</button></form>'+
-      (tab==='entrar'?'<button class="ac-link" id="ac-olv">Olvidé mi contraseña</button>':'<p style="font-size:13px;margin-top:10px">Tienes '+DIAS+' días de prueba gratis.</p>')+
+      (tab==='entrar'?'<button class="ac-link" id="ac-olv">Olvidé mi contraseña</button>':'<p style="font-size:13px;margin-top:10px">Tienes '+DIAS+' días de prueba gratis. Si ya compraste en la web de Made by Pace, usa el mismo correo de tu compra.</p>')+
       '<div class="ac-msg" id="ac-m" role="status"></div>');
     q('t-e').onclick=()=>login('entrar');q('t-c').onclick=()=>login('crear');
     const m=q('ac-m');
@@ -90,7 +94,7 @@
       if(tab==='crear'&&!q('ac-n').value.trim()){m.textContent='Escribe tu nombre.';return}
       q('ac-ok').disabled=true;m.textContent=tab==='crear'?'Creando tu cuenta…':'Entrando…';
       try{
-        if(tab==='crear'){nombrePend=q('ac-n').value.trim().slice(0,80);const r=await F.createUserWithEmailAndPassword(auth,e,p);try{await F.updateProfile(r.user,{displayName:nombrePend})}catch(x){}}
+        if(tab==='crear'){nombrePend=q('ac-n').value.trim().slice(0,80);const r=await F.createUserWithEmailAndPassword(auth,e,p);try{await F.updateProfile(r.user,{displayName:nombrePend})}catch(x){}try{await F.sendEmailVerification(r.user)}catch(x){}}
         else await F.signInWithEmailAndPassword(auth,e,p);
       }catch(x){m.textContent=msgErr(x);q('ac-ok').disabled=false}};
     if(q('ac-olv'))q('ac-olv').onclick=async()=>{const e=q('ac-e').value.trim();if(!e){m.className='ac-msg';m.textContent='Escribe tu correo arriba y toca otra vez.';return}
@@ -98,10 +102,23 @@
     setTimeout(()=>{const f=q(tab==='crear'?'ac-n':'ac-e');if(f)f.focus()},30);
   }
 
+  /* confirmar el correo para activar una compra */
+  function confirmar(u,c,compra){
+    const sigue=activa(c);
+    const q=pantalla('<p>Tu compra de Ahí Vamos está lista hasta el '+fecha(ms(compra.hasta))+'. Para activarla, confirma tu correo: te mandamos un enlace a <b>'+esc(u.email)+'</b> (revisa también spam).</p>'+
+      '<button class="ac-btn" id="ac-ya">Ya lo confirmé</button><button class="ac-btn sec" id="ac-env">Mandarme el enlace otra vez</button>'+
+      (sigue?'<button class="ac-link" id="ac-luego">Lo hago después, seguir con mi prueba</button>':'<button class="ac-link" id="ac-out">Salir</button>')+'<div class="ac-msg" id="ac-m" role="status"></div>');
+    const m=q('ac-m');
+    q('ac-ya').onclick=async()=>{m.className='ac-msg';m.textContent='Revisando…';
+      try{await F.reload(u);if(u.emailVerified){await u.getIdToken(true);location.reload()}else m.textContent='Todavía no aparece confirmado. Abre el enlace del correo y toca otra vez.'}catch(e){m.textContent=msgErr(e)}};
+    q('ac-env').onclick=async()=>{try{await F.sendEmailVerification(u);m.className='ac-msg ok';m.textContent='Listo, te lo mandamos otra vez.'}catch(e){m.className='ac-msg';m.textContent=msgErr(e)}};
+    return new Promise(fin=>{if(q('ac-luego'))q('ac-luego').onclick=()=>fin();if(q('ac-out'))q('ac-out').onclick=salir});
+  }
   function vencida(c){
     const d=(t,v)=>v?'<div class="ac-dato"><b>'+t+'</b>'+esc(v)+'</div>':'';
     const link=P.contacto&&/^https?:\/\//.test(P.contacto)?'<a class="ac-btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(P.contacto)+'" target="_blank" rel="noopener">Mandar comprobante</a>':d('Manda tu comprobante a',P.contacto);
     const q=pantalla('<p>'+(c&&c.bloqueada?'Tu acceso está en pausa.':'Tu '+(ms(c&&c.activaHasta)?'plan':'prueba gratis')+' terminó el '+fecha(vence(c))+'.')+' Todo lo que guardaste sigue aquí: en cuanto se confirme tu pago, vuelves a entrar como siempre.</p>'+
+      '<p style="font-size:14px">¿Compraste en la web de Made by Pace? Entra con el mismo correo de tu compra.</p>'+
       d('Precio',P.precio)+d('Yappy',P.yappy)+d('Transferencia',P.transferencia)+link+
       '<button class="ac-btn sec" id="ac-re">Ya pagué, revisar otra vez</button><button class="ac-link" id="ac-out">Salir</button>');
     q('ac-re').onclick=()=>location.reload();q('ac-out').onclick=salir;
@@ -200,7 +217,7 @@
   }
 
   /* ---------- personalizar la suite para quien entró ---------- */
-  function personalizar(u,c,admin){
+  function personalizar(u,c,admin,compra){
     const nombre=(c&&c.nombre)||u.displayName||(u.email||'').split('@')[0]||'Mi marca';
     window.AV_HANDLE=admin?'@nanditax':nombre;
     window.AV_INICIAL=(nombre[0]||'M').toUpperCase();
@@ -218,7 +235,7 @@
       const w=document.createElement('span');w.className='av-usuario';
       w.innerHTML=' · '+esc(u.email||nombre)+(admin?' · <button id="av-adm">Clientas</button>':'')+' · <button id="av-salir">Salir</button>';
       e.appendChild(w);$('av-salir').onclick=salir;if(admin)$('av-adm').onclick=panel;
-      if(!admin){const d=Math.ceil((vence(c)-Date.now())/864e5);if(!ms(c.activaHasta)&&d<=DIAS){const t=document.createElement('span');t.className='av-usuario';t.textContent=' · Prueba: '+d+(d===1?' día':' días');e.appendChild(t)}}
+      if(!admin&&!compra){const d=Math.ceil((vence(c)-Date.now())/864e5);if(!ms(c.activaHasta)&&d<=DIAS){const t=document.createElement('span');t.className='av-usuario';t.textContent=' · Prueba: '+d+(d===1?' día':' días');e.appendChild(t)}}
     };
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',poner);else poner();
   }
@@ -231,18 +248,23 @@
     let lista=[];
     try{lista=(await F.getDocs(F.collection(fs,'cuentas'))).docs.map(d=>Object.assign({uid:d.id},d.data()))}catch(e){$('ad-r').innerHTML='<small>No se pudo leer: '+esc(msgErr(e))+'</small>';return}
     lista.sort((a,b)=>(ms(b.creada)||0)-(ms(a.creada)||0));
-    const act=lista.filter(activa).length,pag=lista.filter(c=>activa(c)&&ms(c.activaHasta)>Date.now()).length;
-    $('ad-r').innerHTML='<small>'+lista.length+' cuentas · '+act+' con acceso · '+pag+' con plan pagado. Al registrar un pago, el plan se extiende desde hoy o desde su vencimiento si aún no vence.</small>';
+    // Compras aprobadas en el Pace Hub (por correo). Las que aún no tienen cuenta salen al final.
+    let compras={};try{(await F.getDocs(F.collection(fs,'accesos'))).docs.forEach(d=>{compras[d.id]=d.data()})}catch(e){}
+    const compraDe=c=>{const x=compras[String(c.email||'').trim().toLowerCase()];return vigente(x)?x:null};
+    const sinCuenta=Object.keys(compras).filter(k=>!lista.some(c=>String(c.email||'').trim().toLowerCase()===k));
+    const act=lista.filter(c=>activa(c,compraDe(c))).length,pag=lista.filter(c=>activa(c,compraDe(c))&&(ms(c.activaHasta)>Date.now()||compraDe(c))).length;
+    $('ad-r').innerHTML='<small>'+lista.length+' cuentas · '+act+' con acceso · '+pag+' con plan pagado'+(sinCuenta.length?' · '+sinCuenta.length+' compra'+(sinCuenta.length===1?'':'s')+' sin cuenta todavía':'')+'. Las compras aprobadas en el Pace Hub se activan solas con el correo de la clienta. Al registrar un pago aquí, el plan se extiende desde hoy o desde su vencimiento si aún no vence.</small>';
     const l=$('ad-l');l.innerHTML='';
     lista.forEach(c=>{
-      const on=activa(c),pagado=ms(c.activaHasta)>Date.now(),f=document.createElement('div');f.className='ad-fila';
+      const compra=compraDe(c),on=activa(c,compra),pagado=ms(c.activaHasta)>Date.now()||!!compra,f=document.createElement('div');f.className='ad-fila';
       const pagos=(c.pagos||[]).slice(-3).reverse().map(x=>fecha(x.fecha)+': '+esc(x.medio)+(x.monto?' '+esc(x.monto):'')+(x.ref?' · ref '+esc(x.ref):'')+' (+'+x.meses+(x.meses===1?' mes)':' meses)')).join('<br>');
       f.innerHTML='<div class="ad-top"><div><b>'+esc(c.nombre||'(sin nombre)')+'</b><br><small>'+esc(c.email)+' · desde '+(ms(c.creada)?fecha(ms(c.creada)):'hoy')+'</small></div>'+
-        '<span class="ad-est '+(on?'ok':'no')+'">'+(duenas.includes(c.uid)?'Dueña · acceso siempre':c.bloqueada?'En pausa':on?(pagado?'Plan hasta ':'Prueba hasta ')+fecha(vence(c)):'Vencida el '+fecha(vence(c)))+'</span></div>'+
+        '<span class="ad-est '+(on?'ok':'no')+'">'+(duenas.includes(c.uid)?'Dueña · acceso siempre':c.bloqueada?'En pausa':on?(pagado?'Plan hasta ':'Prueba hasta ')+fecha(vence(c,compra)):'Vencida el '+fecha(vence(c,compra)))+'</span></div>'+
         '<div class="ad-acc"><select data-k="medio" aria-label="Medio de pago"><option>Yappy</option><option>Transferencia</option><option>Efectivo</option><option>Otro</option></select>'+
         '<input data-k="monto" placeholder="Monto" size="7" aria-label="Monto"><input data-k="ref" placeholder="Referencia" size="12" aria-label="Referencia">'+
         '<select data-k="meses" aria-label="Meses"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select>'+
         '<button class="rojo" data-a="pago">Registrar pago</button><button data-a="pausa">'+(c.bloqueada?'Quitar pausa':'Pausar')+'</button>'+(c.uid!==duenaUid?'<button data-a="duena">'+(duenas.includes(c.uid)?'Quitar como dueña':'Hacer dueña')+'</button>':'')+'</div>'+
+        (compra?'<small>Compra en Made by Pace'+(compra.compra?' n.º '+esc(compra.compra):'')+': acceso hasta el '+fecha(ms(compra.hasta))+' (se activa cuando confirma su correo).</small>':'')+
         (pagos?'<small>'+pagos+'</small>':'')+'<small data-k="msg"></small>';
       const v=k=>f.querySelector('[data-k='+k+']');
       f.querySelector('[data-a=pago]').onclick=async()=>{
@@ -256,6 +278,11 @@
         try{await F.updateDoc(F.doc(fs,'config/admin'),{uids:otras});duenas=[duenaUid].concat(otras);panel()}catch(e){v('msg').textContent='No se guardó: '+msgErr(e)}};
       l.appendChild(f);
     });
+    sinCuenta.forEach(k=>{const x=compras[k],f=document.createElement('div');f.className='ad-fila';
+      f.innerHTML='<div class="ad-top"><div><b>'+esc(x.nombre||k)+'</b><br><small>'+esc(k)+' · compró en Made by Pace'+(x.compra?' (n.º '+esc(x.compra)+')':'')+'</small></div>'+
+        '<span class="ad-est '+(vigente(x)?'ok':'no')+'">'+(vigente(x)?'Pagó · aún no crea su cuenta':'Compra vencida el '+fecha(ms(x.hasta)||0))+'</span></div>'+
+        '<small>Cuando cree su cuenta con este correo y lo confirme, entra sola hasta el '+fecha(ms(x.hasta)||0)+'.</small>';
+      l.appendChild(f)});
   }
 
   /* ---------- quién es la dueña ---------- */
@@ -281,10 +308,12 @@
       const ref=F.doc(fs,'cuentas/'+u.uid);let s=await F.getDoc(ref);
       if(!s.exists()){await F.setDoc(ref,{email:u.email||'',nombre:(nombrePend||u.displayName||'').slice(0,80),creada:F.serverTimestamp(),plan:'prueba'});s=await F.getDoc(ref)}
       const c=s.data(),admin=await esDuena(u);
-      if(!admin&&!activa(c)){vencida(c);return}
+      let compra=admin?null:await leerCompra(u);if(!vigente(compra))compra=null;
+      if(compra&&!c.bloqueada&&!u.emailVerified){await confirmar(u,c,compra);compra=null}
+      if(!admin&&!activa(c,compra)){vencida(c);return}
       uid=u.uid;arrancado=true;
       await migrar();
-      personalizar(u,c,admin);ocultar();listoOk();
+      personalizar(u,c,admin,compra);ocultar();listoOk();
     }catch(e){
       const q=pantalla('<p>No pude abrir tu cuenta.</p><div class="ac-msg">'+esc(msgErr(e))+'</div><button class="ac-btn" id="ac-re">Probar otra vez</button><button class="ac-link" id="ac-out">Salir</button>');
       q('ac-re').onclick=()=>location.reload();q('ac-out').onclick=salir;
