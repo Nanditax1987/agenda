@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ahí Vamos · Suite de contenido</title>
+<title>Ahí Vamos · Made by Pace</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-180.png">
@@ -114,6 +114,8 @@ header{background:var(--negro);color:#fff;padding:16px max(3vw,14px) 0}
 .gl small{color:var(--muted);font-size:12px}
 .ed h3{font-size:28px;margin:0 0 4px;line-height:1.1}
 .campo{margin-top:14px}
+.mbp{display:block;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--acento,#CEFA29);margin-bottom:4px}
+.mbp-pie{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 28px}.mbp-pie b{color:var(--ink)}
 .g-inspo{margin-top:14px;padding:12px;border:1px dashed var(--acento2,#C5AAF7);border-radius:14px;background:var(--rojo-s)}
 .g-inspo>label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}.g-inspo>label span{font-weight:400;color:var(--muted)}
 .g-inspo input,.g-inspo textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:15px}
@@ -242,11 +244,12 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
 <body>
 <header>
   <div class="top">
-    <div class="marca"><i></i><div><h1 class="disp" id="nombre-suite">AHÍ VAMOS</h1><span>Suite de contenido · @nanditax</span></div></div>
+    <div class="marca"><i></i><div><b class="mbp">Made by Pace</b><h1 class="disp" id="nombre-suite">AHÍ VAMOS</h1><span>Suite de contenido · @nanditax</span></div></div>
     <span class="estado-sync"><span id="sync">Cargando…</span></span>
   </div>
   <div class="filtro" id="filtro"></div>
   <nav class="tabs">
+    <a href="#estudio" id="tab-estudio" hidden>Estudio</a>
     <a href="#calendario" id="tab-calendario">Calendario</a>
     <a href="#guiones" id="tab-guiones">Guiones</a>
     <a href="#tendencias" id="tab-tendencias">Tendencias</a>
@@ -254,6 +257,8 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
     <a href="#edicion" id="tab-edicion">Edición</a>
   </nav>
 </header>
+
+<section class="vista" id="v-estudio" hidden></section>
 
 <section class="vista" id="v-calendario">
   <div class="barra-sem">
@@ -440,7 +445,7 @@ h4.sec{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin
   </div>
 </div></div>
 
-<script>window.AV_TEND={"semana": "2026-12-14", "actualizado": "14 dic 2026", "nota": "Tendencias globales de Reels (fuentes en inglés, actualizadas entre el 9 y el 13 de dic). Adáptalas al español y a tu cuenta.", "fuentes": ["https://later.com/blog/instagram-reels-trends/", "https://newengen.com/insights/instagram-trends/", "https://creatordb.app/free-tools/trending-instagram-audio/"], "items": [{"nombre": "Mi 'Wrapped' del año", "que": "Le pides a un chat un resumen estilo Spotify Wrapped de tu año (de qué hablaste, en qué te obsesionaste) y compartes lo que te dice.", "audio": "God's Plan x Love Me (arti.djs)", "tipo": "Reel", "ideal": "Humor de cierre de año, emprendedoras"}, {"nombre": "Guía de regalos para un tipo de persona", "que": "Una guía de regalos muy específica, para una sola persona o interés. Ej: 'Regalos para tu amiga que corre a las 5 AM'.", "audio": "Original", "tipo": "Carrusel", "ideal": "Mostrar tus marcas o productos propios"}, {"nombre": "¿Qué idiomas hablas?", "que": "Respondes la pregunta con tus manías y rasgos de personalidad en vez de idiomas, cada uno en un clip corto. Ej: 'hablo fluido el idioma del ritmo 5:30'.", "audio": "Let Me Think About It (Fedde Le Grand e Ida Corr)", "tipo": "Reel", "ideal": "Personalidad, comunidad runner"}, {"nombre": "El sol es el mismo", "que": "Fotos de antes junto a fotos de ahora para mostrar cómo una pasión de siempre se volvió tu trabajo o tu meta.", "audio": "Time (Pink Floyd)", "tipo": "Reel", "ideal": "Historia de reinventarse, de cero al 42K"}, {"nombre": "La versión de una chica del GTA6", "que": "Texto en pantalla sobre algo que te emociona y clips rápidos de productos, rituales o experiencias.", "audio": "Original", "tipo": "Reel", "ideal": "Rutina pre-carrera, kit, lifestyle"}, {"nombre": "Siento que no hice mucho este año", "que": "Abres con esa frase y luego un montaje con un clip por mes del año.", "audio": "Coming Up Roses (Harry Styles)", "tipo": "Reel", "ideal": "Cierre de año: entrenos, carreras, emprendimiento"}, {"nombre": "2026 Wrapped", "que": "Carrusel estilo Spotify Wrapped con tus números del año: kilómetros, carreras, posts, logros.", "audio": "Sin audio (carrusel)", "tipo": "Carrusel", "ideal": "Resumen del año de una cuenta o marca"}, {"nombre": "Un estudio que me acabo de inventar", "que": "Una estadística inventada y divertida que halaga a tu audiencia, sobre un clip de lo que haces.", "audio": "Libre", "tipo": "Reel", "ideal": "Humor de nicho, comunidad"}, {"nombre": "Por favor dejen de pedirle a Santa", "que": "Clip corto de ti trabajando o entrenando con un texto 'humilde-presumido' sobre lo que haces.", "audio": "Underneath the Tree (Kelly Clarkson)", "tipo": "Reel", "ideal": "Detrás de cámaras, día a día"}, {"nombre": "¿A dónde se fue tu dinero?", "que": "Una tarjeta 'paga' cada producto en fila al ritmo de un sonido de caja registradora navideño.", "audio": "Sonido de pago festivo", "tipo": "Reel", "ideal": "Mostrar tu kit o productos"}, {"nombre": "Lista de Navidad", "que": "Abres con 'no sé qué regalarte' y muestras tus productos favoritos como una lista de deseos sutil.", "audio": "Original", "tipo": "Reel", "ideal": "Wishlist, colaboraciones con marcas"}, {"nombre": "Momento en cámara lenta", "que": "Tú en cámara lenta mientras la vida sigue alrededor, con una canción lenta de fondo.", "audio": "I'm With You (Avril Lavigne)", "tipo": "Reel", "ideal": "Estética, running al amanecer"}], "audios": ["All I Want for Christmas Is You (Mariah Carey): listas de deseos del gym y transformaciones", "Drop It Like It's Hot x Stayin' Alive (Altégo Mix): mensajes de confianza con zoom", "Who You Share It With (Layup): montajes de gratitud de fin de año", "Them Changes (Thundercat): transiciones y detrás de cámaras", "Vogue (Madonna): outfits y poses al ritmo"]};</script>
+<script>window.AV_TEND={"semana": "2026-12-21", "actualizado": "21 dic 2026", "nota": "Tendencias globales de Reels (fuentes en inglés, actualizadas entre el 18 y el 20 de dic). Adáptalas al español y a tu cuenta.", "fuentes": ["https://later.com/blog/instagram-reels-trends/", "https://newengen.com/insights/instagram-trends/", "https://tengi.app/resources/trending-instagram-audio"], "items": [{"nombre": "Lo que quiero en Navidad es...", "que": "Haces lip-sync a la canción navideña y cortas a un chiste: lo que de verdad quieres este año. Ej: 'una medalla de maratón... y que el despertador de las 5 AM no suene'.", "audio": "Audio original (All I Want for Christmas)", "tipo": "Reel", "ideal": "Humor runner, cierre de año"}, {"nombre": "Resumen del año tipo álbum", "que": "Un recap 2026 estilo scrapbook: las páginas se voltean y muestran clips de distintos meses.", "audio": "Superfriend (SOFY)", "tipo": "Reel", "ideal": "Tu año: entrenos, carreras, emprendimiento"}, {"nombre": "Si no fallas...", "que": "Montaje del camino a una meta mostrando la parte desordenada detrás del logro: madrugadas, días malos, lo que no se ve.", "audio": "Audio original", "tipo": "Reel", "ideal": "Camino al 42K, reinventarse"}, {"nombre": "Lo que dejo en 2026", "que": "Lista de hábitos con los que ya terminaste, en carrusel o reel.", "audio": "Mrs Magic (Strings Version), Strawberry Guy", "tipo": "Carrusel", "ideal": "Reflexión de fin de año, comunidad"}, {"nombre": "Vision board vs. realidad", "que": "Pones lado a lado las metas de tu vision board y lo que pasó de verdad.", "audio": "Audio original (o carrusel sin audio)", "tipo": "Carrusel", "ideal": "Metas de running y de negocio"}, {"nombre": "Foto dentro de foto", "que": "Fotos del año metidas una dentro de otra en un zoom infinito.", "audio": "vintage vuitton (earfzilla)", "tipo": "Reel", "ideal": "Recap visual del año"}, {"nombre": "Por favor dejen de pedirle a Santa", "que": "Clip corto de ti trabajando o entrenando con un texto humilde-presumido sobre lo que haces.", "audio": "Underneath the Tree (Kelly Clarkson)", "tipo": "Reel", "ideal": "Detrás de cámaras, día a día"}, {"nombre": "Un estudio que me acabo de inventar", "que": "Una estadística inventada y divertida que halaga a tu audiencia, sobre un clip de lo que haces.", "audio": "Libre", "tipo": "Reel", "ideal": "Humor de nicho, club de las 5 AM"}, {"nombre": "2026 Wrapped", "que": "Carrusel estilo Spotify Wrapped con tus números del año: kilómetros, carreras, posts, logros.", "audio": "Sin audio (carrusel)", "tipo": "Carrusel", "ideal": "Resumen del año de una cuenta o marca"}, {"nombre": "Momento en cámara lenta", "que": "Lip-sync sincero o tú en cámara lenta mientras la vida sigue alrededor.", "audio": "I'm With You (Avril Lavigne)", "tipo": "Reel", "ideal": "Estética, running al amanecer"}, {"nombre": "Mi tipo de árbol de Navidad", "que": "Un árbol gráfico decorado con recortes de tus productos o cosas favoritas.", "audio": "Sin audio (imagen)", "tipo": "Carrusel", "ideal": "Tu kit de running, marcas que usas"}], "audios": ["Superfriend (SOFY): recaps del año tipo álbum", "Underneath the Tree (Kelly Clarkson): revelaciones navideñas", "All I Want for Christmas Is You (Mariah Carey): transiciones y listas de deseos", "SHINE YOUR LIGHT (JVKE, Forrest Frank): montajes de tu historia u origen", "I Wanna Be Yours (Arctic Monkeys): sonido que está despegando"]};</script>
 <script src="config.js"></script>
 <script src="firebase.js"></script>
 <script>
@@ -1471,13 +1476,13 @@ $('reset').onclick=async()=>{
 };
 
 /* ---------- vistas ---------- */
-const VISTAS=['calendario','guiones','tendencias','clientes','edicion'];
-function vista(){const h=location.hash.slice(1);return VISTAS.includes(h)?h:'calendario'}
+const VISTAS=['estudio','calendario','guiones','tendencias','clientes','edicion'];
+function vista(){const h=location.hash.slice(1);return VISTAS.includes(h)&&(h!=='estudio'||window.AV_ESTUDIO)?h:'calendario'}
 function pintar(){
   const v=vista();
   pintarFiltro();
   VISTAS.forEach(n=>{$('v-'+n).hidden=v!==n;$('tab-'+n).className=v===n?'on':''});
-  if(v==='calendario')pintarCal();else if(v==='guiones')pintarGuiones();else if(v==='edicion')pintarEdicion();else if(v==='tendencias')pintarTendencias();else pintarClientes();
+  if(v==='estudio')window.AV_ESTUDIO.pintar();else if(v==='calendario')pintarCal();else if(v==='guiones')pintarGuiones();else if(v==='edicion')pintarEdicion();else if(v==='tendencias')pintarTendencias();else pintarClientes();
 }
 window.addEventListener('hashchange',()=>{editorDe=null;fichaDe=null;pintar()});
 pintar();
@@ -1538,5 +1543,6 @@ async function importarBandeja(db){
 }
 </script>
 
+<footer class="mbp-pie">Ahí Vamos · <b>Made by Pace</b></footer>
 </body>
 </html>
